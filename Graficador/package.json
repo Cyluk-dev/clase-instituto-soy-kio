@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
+    "sync:data": "cp ../DiagramaDeSecuencia/diagrama_secuencia.json public/diagrama_secuencia.json",
+    "dev": "npm run sync:data && vite",
+    "build": "npm run sync:data && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
