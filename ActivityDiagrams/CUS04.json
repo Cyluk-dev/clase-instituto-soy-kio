@@ -1,0 +1,84 @@
+{
+  "diagrama_actividad": {
+    "codigo": "CUS04",
+    "nombre": "ver matricula",
+    "carriles": [
+      {
+        "id": "LANE-SISTEMA",
+        "nombre": "Sistema"
+      },
+      {
+        "id": "LANE-ADMINISTRADOR",
+        "nombre": "Administrador"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "START",
+        "tipo": "InitialNode",
+        "carril": "LANE-ADMINISTRADOR"
+      },
+      {
+        "id": "ACT-01",
+        "tipo": "Action",
+        "nombre": "Preicona en su dashboard ver matriculas",
+        "carril": "LANE-ADMINISTRADOR"
+      },
+      {
+        "id": "ACT-02",
+        "tipo": "Action",
+        "nombre": "Obtener historial de matriculas y de reservas",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-03",
+        "tipo": "Action",
+        "nombre": "Renderizar historiales",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-04",
+        "tipo": "Action",
+        "nombre": "Mostrar a el admin",
+        "carril": "LANE-ADMINISTRADOR"
+      },
+      {
+        "id": "END",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-ADMINISTRADOR"
+      }
+    ],
+    "transiciones": [
+      {
+        "origen": "START",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-01",
+        "destino": "ACT-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "ACT-03",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-03",
+        "destino": "ACT-04",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-04",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      }
+    ]
+  }
+}

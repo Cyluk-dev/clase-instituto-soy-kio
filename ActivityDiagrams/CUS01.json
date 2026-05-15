@@ -1,0 +1,106 @@
+{
+  "diagrama_actividad": {
+    "codigo": "CUS01",
+    "nombre": "Mostrar programas tecnicos",
+    "carriles": [
+      {
+        "id": "LANE-SISTEMA",
+        "nombre": "Sistema"
+      },
+      {
+        "id": "LANE-ESTUDIANTE",
+        "nombre": "Estudiante"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "START",
+        "tipo": "InitialNode",
+        "carril": "LANE-ESTUDIANTE"
+      },
+      {
+        "id": "ACT-01",
+        "tipo": "Action",
+        "nombre": "Precionar: \"ver programars tecnicos\"",
+        "carril": "LANE-ESTUDIANTE"
+      },
+      {
+        "id": "REF-CUS1-1",
+        "tipo": "CallBehaviorAction",
+        "nombre": "CUS1-1",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-02",
+        "tipo": "Action",
+        "nombre": "Dibujar lista de programas en pantalla",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-03",
+        "tipo": "Action",
+        "nombre": "Visualizar todos los programas",
+        "carril": "LANE-ESTUDIANTE"
+      },
+      {
+        "id": "DECISION-01",
+        "tipo": "DecisionNode",
+        "pregunta": "da click en un programa?",
+        "carril": "LANE-ESTUDIANTE"
+      },
+      {
+        "id": "REF-CUS02",
+        "tipo": "CallBehaviorAction",
+        "nombre": "CUS02",
+        "carril": "LANE-ESTUDIANTE"
+      },
+      {
+        "id": "END",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-ESTUDIANTE"
+      }
+    ],
+    "transiciones": [
+      {
+        "origen": "START",
+        "destino": "ACT-01",
+        "guardia": null
+      },
+      {
+        "origen": "ACT-01",
+        "destino": "REF-CUS1-1",
+        "guardia": null
+      },
+      {
+        "origen": "REF-CUS1-1",
+        "destino": "ACT-02",
+        "guardia": null
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "ACT-03",
+        "guardia": null
+      },
+      {
+        "origen": "ACT-03",
+        "destino": "DECISION-01",
+        "guardia": null
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "REF-CUS02",
+        "guardia": "Si dio click en un programa que le intereza"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "ACT-03",
+        "guardia": "no dio click"
+      },
+      {
+        "origen": "REF-CUS02",
+        "destino": "END",
+        "guardia": null
+      }
+    ]
+  }
+}

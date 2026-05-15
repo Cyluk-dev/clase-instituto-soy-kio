@@ -1,0 +1,192 @@
+{
+  "diagrama_actividad": {
+    "codigo": "CUS02-2",
+    "nombre": "Validar disponibilidad de vacantes",
+    "carriles": [
+      {
+        "id": "LANE-SISTEMA",
+        "nombre": "Sistema"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "START",
+        "tipo": "InitialNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "FORK-01",
+        "tipo": "ForkNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-01",
+        "tipo": "Action",
+        "nombre": "Obtener cantidad de salones",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-02",
+        "tipo": "Action",
+        "nombre": "Obtener estudiantes maximos por salon",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-03",
+        "tipo": "Action",
+        "nombre": "Obtener cantidad de alumnos por salon",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "JOIN-01",
+        "tipo": "JoinNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-04",
+        "tipo": "Action",
+        "nombre": "Asignar a cada salon su cantidad de alumnos",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-05",
+        "tipo": "Action",
+        "nombre": "Compara con estudiantes maximos por salon",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-06",
+        "tipo": "Action",
+        "nombre": "Descartar salones llenos",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-01",
+        "tipo": "DecisionNode",
+        "pregunta": "Hay salones disponibles?",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-07",
+        "tipo": "Action",
+        "nombre": "Retornar: hay vacantes disponibles",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-08",
+        "tipo": "Action",
+        "nombre": "retornar: no hay vacantes",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-09",
+        "tipo": "Action",
+        "nombre": "Retornar alertas-cus02-2: \"no tenemos vacantes actualmente\"",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "END",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-SISTEMA"
+      }
+    ],
+    "transiciones": [
+      {
+        "origen": "START",
+        "destino": "FORK-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "FORK-01",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "FORK-01",
+        "destino": "ACT-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "FORK-01",
+        "destino": "ACT-03",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-01",
+        "destino": "JOIN-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "JOIN-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-03",
+        "destino": "JOIN-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "JOIN-01",
+        "destino": "ACT-04",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-04",
+        "destino": "ACT-05",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-05",
+        "destino": "ACT-06",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-06",
+        "destino": "DECISION-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "ACT-07",
+        "guardia": "[Si]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "ACT-08",
+        "guardia": "[No]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-08",
+        "destino": "ACT-09",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-07",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-09",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      }
+    ]
+  }
+}

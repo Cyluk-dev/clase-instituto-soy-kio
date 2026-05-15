@@ -1,0 +1,162 @@
+{
+  "diagrama_actividad": {
+    "codigo": "CUS05",
+    "nombre": "Realizar pago",
+    "carriles": [
+      {
+        "id": "LANE-SISTEMA",
+        "nombre": "Sistema"
+      },
+      {
+        "id": "LANE-ESTUDIANTE",
+        "nombre": "Estudiante"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "START",
+        "tipo": "InitialNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-01",
+        "tipo": "Action",
+        "nombre": "Obtiene vacante registrada",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-02",
+        "tipo": "Action",
+        "nombre": "Habilita boton de pagar ahora",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-01",
+        "tipo": "DecisionNode",
+        "pregunta": "Preciona boton \"ppagar ahora\"",
+        "carril": "LANE-ESTUDIANTE"
+      },
+      {
+        "id": "REF-CUS05-1",
+        "tipo": "CallBehaviorAction",
+        "nombre": "CUS05-1",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-02",
+        "tipo": "DecisionNode",
+        "pregunta": "Pago fue valido?",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-03",
+        "tipo": "Action",
+        "nombre": "Renderiza que le pago fue correcto",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-04",
+        "tipo": "Action",
+        "nombre": "Renderizar Boton aceptar",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-03",
+        "tipo": "DecisionNode",
+        "pregunta": "Preciono boton aceptar?",
+        "carril": "LANE-ESTUDIANTE"
+      },
+      {
+        "id": "ACT-05",
+        "tipo": "Action",
+        "nombre": "Regresar a pagina de inicio",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "END",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-SISTEMA"
+      }
+    ],
+    "transiciones": [
+      {
+        "origen": "START",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-01",
+        "destino": "ACT-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "DECISION-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "ACT-02",
+        "guardia": "No preciona pagar ahora",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "REF-CUS05-1",
+        "guardia": "Preicono Pagar ahora",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "REF-CUS05-1",
+        "destino": "DECISION-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "REF-CUS05-1",
+        "guardia": "Pago no valido",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "ACT-03",
+        "guardia": "Pago valido",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-03",
+        "destino": "ACT-04",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-04",
+        "destino": "DECISION-03",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-03",
+        "destino": "ACT-03",
+        "guardia": "No hace niuna accion",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-03",
+        "destino": "ACT-05",
+        "guardia": "Preciono aceptar",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-05",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      }
+    ]
+  }
+}

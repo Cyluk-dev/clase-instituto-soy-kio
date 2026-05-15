@@ -1,0 +1,60 @@
+{
+  "diagrama_actividad": {
+    "codigo": "CUS03-3",
+    "nombre": "Avisar al estudiante",
+    "carriles": [
+      {
+        "id": "LANE-SISTEMA",
+        "nombre": "Sistema"
+      },
+      {
+        "id": "LANE-ESTUDIANTE",
+        "nombre": "Estudiante"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "START",
+        "tipo": "InitialNode",
+        "carril": "LANE-ESTUDIANTE"
+      },
+      {
+        "id": "ACT-01",
+        "tipo": "Action",
+        "nombre": "Preicona en \"si quiero que me avicen\"",
+        "carril": "LANE-ESTUDIANTE"
+      },
+      {
+        "id": "ACT-02",
+        "tipo": "Action",
+        "nombre": "Retornar: el estudiante quiere ser avisado",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "END",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-SISTEMA"
+      }
+    ],
+    "transiciones": [
+      {
+        "origen": "START",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-01",
+        "destino": "ACT-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      }
+    ]
+  }
+}

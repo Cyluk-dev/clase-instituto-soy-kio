@@ -1,0 +1,220 @@
+{
+  "diagrama_actividad": {
+    "codigo": "CUS02-1-2",
+    "nombre": "COnsultar dependencias de cursos",
+    "carriles": [
+      {
+        "id": "LANE-SISTEMA",
+        "nombre": "Sistema"
+      },
+      {
+        "id": "LANE-ESTUDIANTE",
+        "nombre": "Estudiante"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "START",
+        "tipo": "InitialNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "FORK-01",
+        "tipo": "ForkNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-01",
+        "tipo": "Action",
+        "nombre": "Action",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-02",
+        "tipo": "Action",
+        "nombre": "Obtener cursos de ciclo siguiente",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DATA-01",
+        "tipo": "DataStoreNode",
+        "nombre": "Base de datos",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-03",
+        "tipo": "Action",
+        "nombre": "Obtener cursos del estudiante",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-01",
+        "tipo": "DecisionNode",
+        "pregunta": "Hay horarios disponibles",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-04",
+        "tipo": "Action",
+        "nombre": "Informar no hay ...",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "JOIN-01",
+        "tipo": "JoinNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-02",
+        "tipo": "DecisionNode",
+        "pregunta": "Ha concluido los cursos previos requeridos en el siguiente ciclo?",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-05",
+        "tipo": "Action",
+        "nombre": "Retornar: cursos previos concluidos correctamente",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-06",
+        "tipo": "Action",
+        "nombre": "Obtener cursos previos faltantes",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-07",
+        "tipo": "Action",
+        "nombre": "alerta cus02-1-2 \"te faltan los cursos:<<Cursos previos faltantes >>\"",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-08",
+        "tipo": "Action",
+        "nombre": "Retornar: Cursos previos inconclusos",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "END",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-SISTEMA"
+      }
+    ],
+    "transiciones": [
+      {
+        "origen": "START",
+        "destino": "FORK-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "FORK-01",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "FORK-01",
+        "destino": "ACT-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "FORK-01",
+        "destino": "ACT-03",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DATA-01",
+        "destino": "ACT-02",
+        "guardia": null,
+        "tipo_flujo": "ObjectFlow"
+      },
+      {
+        "origen": "DATA-01",
+        "destino": "ACT-03",
+        "guardia": null,
+        "tipo_flujo": "ObjectFlow"
+      },
+      {
+        "origen": "ACT-01",
+        "destino": "DECISION-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "ACT-04",
+        "guardia": "No",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "JOIN-01",
+        "guardia": "SI",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "JOIN-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-03",
+        "destino": "JOIN-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-04",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "JOIN-01",
+        "destino": "DECISION-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "ACT-05",
+        "guardia": "[SI]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "ACT-06",
+        "guardia": "[No]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-05",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-06",
+        "destino": "ACT-07",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-07",
+        "destino": "ACT-08",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-08",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      }
+    ]
+  }
+}

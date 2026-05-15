@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SoyKio - Visor de Diagramas de Secuencia</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f7f2;
+      --surface: #ffffff;
+      --surface-2: #eef2ec;
+      --border: #d8ded4;
+      --text: #1e252b;
+      --muted: #66736d;
+      --accent: #287c68;
+      --accent-dark: #1f6756;
+      --warn: #a95f1c;
+      --error: #a43e3e;
+      --shadow: 0 10px 28px rgba(31, 43, 36, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 18px 24px;
+      background: #23302d;
+      color: #fff;
+      border-bottom: 4px solid #d98c5f;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    header p {
+      color: #d9e3de;
+      font-size: 14px;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 18px;
+      padding: 18px;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+
+    .sidebar,
+    .stage {
+      min-width: 0;
+    }
+
+    .sidebar {
+      display: grid;
+      align-content: start;
+      gap: 14px;
+    }
+
+    .panel,
+    .stage {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .panel {
+      padding: 16px;
+      border-radius: 8px;
+    }
+
+    .panel h2,
+    .stage-title h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .control-stack {
+      display: grid;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    select,
+    input[type="file"] {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    select:focus,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 3px solid rgba(40, 124, 104, 0.22);
+      outline-offset: 2px;
+    }
+
+    .button-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    button,
+    .file-button {
+      min-height: 40px;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button:hover {
+      background: var(--accent-dark);
+    }
+
+    .file-button {
+      display: grid;
+      place-items: center;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .file-button:hover {
+      border-color: var(--accent);
+    }
+
+    .sr-input {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+
+    .check-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .check-line input {
+      inline-size: 16px;
+      block-size: 16px;
+      accent-color: var(--accent);
+    }
+
+    .meta-list {
+      display: grid;
+      gap: 9px;
+      margin-top: 14px;
+      font-size: 14px;
+    }
+
+    .meta-list div {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .meta-list dt {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .meta-list dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .status.ok {
+      border-left: 4px solid var(--accent);
+    }
+
+    .status.warn {
+      border-left: 4px solid var(--warn);
+    }
+
+    .status.error {
+      border-left: 4px solid var(--error);
+    }
+
+    .warnings {
+      display: grid;
+      gap: 8px;
+      padding-left: 18px;
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-rows: auto minmax(420px, 1fr) auto;
+      min-height: calc(100vh - 116px);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: #fbfcfa;
+    }
+
+    .stage-title {
+      display: grid;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .stage-title p {
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+
+    .diagram-output {
+      min-width: 0;
+      overflow: auto;
+      padding: 18px;
+      background: #fff;
+    }
+
+    .diagram-output svg {
+      display: block;
+      max-width: none;
+      min-width: 760px;
+      margin: 0 auto;
+    }
+
+    .empty-state {
+      display: grid;
+      place-items: center;
+      min-height: 360px;
+      color: var(--muted);
+      text-align: center;
+      padding: 24px;
+    }
+
+    details {
+      border-top: 1px solid var(--border);
+      background: #fbfcfa;
+    }
+
+    summary {
+      cursor: pointer;
+      padding: 12px 18px;
+      color: var(--text);
+      font-weight: 700;
+      user-select: none;
+    }
+
+    pre {
+      margin: 0;
+      padding: 0 18px 18px;
+      max-height: 280px;
+      overflow: auto;
+      color: #26312d;
+      font-size: 12px;
+      line-height: 1.45;
+      white-space: pre;
+    }
+
+    @media (max-width: 980px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .stage {
+        min-height: 620px;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell {
+        padding: 12px;
+      }
+
+      header {
+        padding: 16px;
+      }
+
+      .stage-header,
+      .button-row {
+        grid-template-columns: 1fr;
+      }
+
+      .stage-header {
+        display: grid;
+      }
+
+      .meta-list div {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>SoyKio - Diagramas de Secuencia UML</h1>
+      <p>Generador dinamico a partir de diagrama_secuencia.json</p>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <section class="panel" aria-labelledby="selectorTitle">
+        <h2 id="selectorTitle">Selector</h2>
+        <div class="control-stack">
+          <label for="diagramSelect">Diagrama</label>
+          <select id="diagramSelect"></select>
+          <div class="button-row">
+            <button id="renderButton" type="button">Graficar</button>
+            <label class="file-button" for="jsonFile">Cargar JSON</label>
+            <input class="sr-input" id="jsonFile" type="file" accept=".json,application/json">
+          </div>
+          <label class="check-line" for="showDbNotes">
+            <input id="showDbNotes" type="checkbox" checked>
+            Mostrar tablas y vistas
+          </label>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="metaTitle">
+        <h2 id="metaTitle">Detalle</h2>
+        <dl class="meta-list" id="diagramMeta">
+          <div>
+            <dt>Nombre</dt>
+            <dd>-</dd>
+          </div>
+          <div>
+            <dt>CUS</dt>
+            <dd>-</dd>
+          </div>
+          <div>
+            <dt>Pasos</dt>
+            <dd>-</dd>
+          </div>
+          <div>
+            <dt>BD</dt>
+            <dd>-</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="panel" aria-labelledby="validationTitle">
+        <h2 id="validationTitle">Validacion</h2>
+        <div class="status warn" id="statusBox">Cargando JSON...</div>
+        <ul class="warnings" id="warningsList"></ul>
+      </section>
+    </aside>
+
+    <main class="stage">
+      <div class="stage-header">
+        <div class="stage-title">
+          <h2 id="diagramTitle">Diagrama de secuencia</h2>
+          <p id="diagramSubtitle">Esperando datos</p>
+        </div>
+      </div>
+      <div class="diagram-output" id="diagramOutput">
+        <div class="empty-state">Sin diagrama renderizado</div>
+      </div>
+      <details>
+        <summary>Mermaid generado</summary>
+        <pre id="mermaidSource"></pre>
+      </details>
+    </main>
+  </div>
+
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+
+    const DEFAULT_JSON_URL = "../DiagramaDeSecuencia/diagrama_secuencia.json";
+    const PARTICIPANT_KEYWORDS = {
+      actor: "actor",
+      database: "participant",
+      boundary: "participant",
+      control: "participant",
+      entity: "participant",
+      external_system: "participant"
+    };
+
+    const state = {
+      appData: null,
+      warnings: [],
+      renderCount: 0
+    };
+
+    const elements = {
+      diagramSelect: document.getElementById("diagramSelect"),
+      renderButton: document.getElementById("renderButton"),
+      jsonFile: document.getElementById("jsonFile"),
+      showDbNotes: document.getElementById("showDbNotes"),
+      diagramOutput: document.getElementById("diagramOutput"),
+      mermaidSource: document.getElementById("mermaidSource"),
+      statusBox: document.getElementById("statusBox"),
+      warningsList: document.getElementById("warningsList"),
+      diagramMeta: document.getElementById("diagramMeta"),
+      diagramTitle: document.getElementById("diagramTitle"),
+      diagramSubtitle: document.getElementById("diagramSubtitle")
+    };
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "loose",
+      theme: "base",
+      themeVariables: {
+        background: "#ffffff",
+        primaryColor: "#eef2ec",
+        primaryTextColor: "#1e252b",
+        primaryBorderColor: "#9bb5aa",
+        lineColor: "#55665f",
+        actorBkg: "#fff6ed",
+        actorBorder: "#d98c5f",
+        actorTextColor: "#1e252b",
+        signalColor: "#1e252b",
+        signalTextColor: "#1e252b",
+        noteBkgColor: "#f5f8df",
+        noteBorderColor: "#b7c669",
+        noteTextColor: "#1e252b",
+        activationBkgColor: "#dcebe5",
+        activationBorderColor: "#287c68"
+      }
+    });
+
+    elements.renderButton.addEventListener("click", renderSelectedDiagram);
+    elements.diagramSelect.addEventListener("change", renderSelectedDiagram);
+    elements.showDbNotes.addEventListener("change", renderSelectedDiagram);
+    elements.jsonFile.addEventListener("change", loadJsonFromFile);
+
+    loadDefaultJson();
+
+    async function loadDefaultJson() {
+      try {
+        const response = await fetch(DEFAULT_JSON_URL, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const json = await response.json();
+        setupData(json, "JSON cargado desde el proyecto");
+      } catch (error) {
+        setStatus("No se pudo cargar automaticamente. Usa Cargar JSON o abre este archivo con un servidor local.", "warn");
+        console.warn("Carga automatica fallida:", error);
+      }
+    }
+
+    async function loadJsonFromFile(event) {
+      const file = event.target.files[0];
+      if (!file) {
+        return;
+      }
+
+      try {
+        const text = await file.text();
+        const json = JSON.parse(text);
+        setupData(json, `JSON cargado: ${file.name}`);
+      } catch (error) {
+        setStatus(`JSON invalido: ${error.message}`, "error");
+      }
+    }
+
+    function setupData(json, message) {
+      const appData = normalizeAppData(json);
+      const warnings = validateData(appData);
+
+      state.appData = appData;
+      state.warnings = warnings;
+      fillDiagramSelect(appData.diagramas);
+      renderWarnings(warnings);
+
+      if (warnings.length === 0) {
+        setStatus(message, "ok");
+      } else {
+        setStatus(`${message}. Hay ${warnings.length} aviso(s) de estructura.`, "warn");
+      }
+
+      renderSelectedDiagram();
+    }
+
+    function normalizeAppData(json) {
+      if (json && json.diagrama_secuencia) {
+        return json.diagrama_secuencia;
+      }
+      if (json && Array.isArray(json.diagramas) && Array.isArray(json.participantes)) {
+        return json;
+      }
+      throw new Error("El JSON no contiene diagrama_secuencia, participantes y diagramas.");
+    }
+
+    function fillDiagramSelect(diagramas) {
+      elements.diagramSelect.replaceChildren();
+
+      diagramas.forEach((diagram) => {
+        const option = document.createElement("option");
+        option.value = diagram.id;
+        option.textContent = diagram.nombre || diagram.id;
+        elements.diagramSelect.appendChild(option);
+      });
+    }
+
+    async function renderSelectedDiagram() {
+      if (!state.appData || state.appData.diagramas.length === 0) {
+        return;
+      }
+
+      const selectedId = elements.diagramSelect.value || state.appData.diagramas[0].id;
+      const diagram = state.appData.diagramas.find((item) => item.id === selectedId);
+
+      if (!diagram) {
+        setStatus("No se encontro el diagrama seleccionado.", "error");
+        return;
+      }
+
+      try {
+        const mermaidCode = generateMermaidCode(diagram, state.appData, elements.showDbNotes.checked);
+        const renderId = `soykio-seq-${Date.now()}-${state.renderCount++}`;
+
+        elements.mermaidSource.textContent = mermaidCode;
+        elements.diagramOutput.innerHTML = "";
+        updateDiagramMeta(diagram);
+
+        const result = await mermaid.render(renderId, mermaidCode);
+        elements.diagramOutput.innerHTML = result.svg;
+        if (typeof result.bindFunctions === "function") {
+          result.bindFunctions(elements.diagramOutput);
+        }
+
+        const warningText = state.warnings.length ? ` ${state.warnings.length} aviso(s) pendientes.` : "";
+        setStatus(`Diagrama renderizado correctamente.${warningText}`, state.warnings.length ? "warn" : "ok");
+      } catch (error) {
+        elements.diagramOutput.innerHTML = `<div class="empty-state">No se pudo renderizar el diagrama</div>`;
+        setStatus(`Error Mermaid: ${error.message}`, "error");
+        console.error("Error al renderizar Mermaid:", error);
+      }
+    }
+
+    function generateMermaidCode(diagram, appData, showDbNotes) {
+      const participantMap = new Map(appData.participantes.map((participant) => [participant.id, participant]));
+      const usedParticipants = getParticipantOrder(diagram);
+      let code = "sequenceDiagram\n    autonumber\n";
+
+      usedParticipants.forEach((participantId) => {
+        const participant = participantMap.get(participantId) || {
+          id: participantId,
+          nombre: participantId,
+          tipo: "participant"
+        };
+
+        const keyword = PARTICIPANT_KEYWORDS[participant.tipo] || "participant";
+        const label = participantLabel(participant);
+        code += `    ${keyword} ${safeId(participant.id)} as ${safeText(label)}\n`;
+      });
+
+      code += "\n";
+      code += processSteps(diagram.pasos || [], "    ", showDbNotes);
+      return code;
+    }
+
+    function participantLabel(participant) {
+      if (participant.tipo === "database") {
+        return `BD - ${participant.nombre}`;
+      }
+      if (participant.tipo === "external_system") {
+        return `Externo - ${participant.nombre}`;
+      }
+      if (participant.tipo === "boundary") {
+        return `Interfaz - ${participant.nombre}`;
+      }
+      if (participant.tipo === "control") {
+        return `Control - ${participant.nombre}`;
+      }
+      return participant.nombre || participant.id;
+    }
+
+    function processSteps(pasos, indent, showDbNotes) {
+      let code = "";
+
+      pasos.forEach((paso) => {
+        if (["mensaje", "respuesta", "auto"].includes(paso.tipo)) {
+          const from = safeId(paso.desde);
+          const to = safeId(paso.hacia || paso.desde);
+          const arrow = paso.tipo === "respuesta" ? "-->>" : "->>";
+          code += `${indent}${from}${arrow}${to}: ${safeText(paso.mensaje)}\n`;
+
+          if (showDbNotes && Array.isArray(paso.objetos_bd) && paso.objetos_bd.length > 0) {
+            const noteTarget = paso.desde === "BD" || paso.hacia === "BD" ? "BD" : to;
+            code += `${indent}Note right of ${safeId(noteTarget)}: ${formatDbObjects(paso.objetos_bd)}\n`;
+          }
+          return;
+        }
+
+        if (paso.tipo === "alt" || paso.tipo === "par") {
+          const blockType = paso.tipo;
+          const nextBranch = paso.tipo === "alt" ? "else" : "and";
+          const ramas = Array.isArray(paso.ramas) ? paso.ramas : [];
+
+          ramas.forEach((rama, index) => {
+            const label = safeText(rama.condicion || rama.nombre || paso.nombre || "Flujo");
+            code += `${indent}${index === 0 ? blockType : nextBranch} ${label}\n`;
+            code += processSteps(rama.pasos || [], `${indent}    `, showDbNotes);
+          });
+
+          code += `${indent}end\n`;
+          return;
+        }
+
+        if (paso.tipo === "opt") {
+          const label = safeText(paso.condicion || paso.nombre || "Opcional");
+          code += `${indent}opt ${label}\n`;
+          code += processSteps(paso.pasos || [], `${indent}    `, showDbNotes);
+          code += `${indent}end\n`;
+        }
+      });
+
+      return code;
+    }
+
+    function getParticipantOrder(diagram) {
+      const declared = Array.isArray(diagram.participantes) ? diagram.participantes : [];
+      const discovered = [];
+      collectParticipantsFromSteps(diagram.pasos || [], discovered);
+      return [...new Set([...declared, ...discovered])];
+    }
+
+    function collectParticipantsFromSteps(pasos, collector) {
+      pasos.forEach((paso) => {
+        if (paso.desde) {
+          collector.push(paso.desde);
+        }
+        if (paso.hacia) {
+          collector.push(paso.hacia);
+        }
+        if (Array.isArray(paso.pasos)) {
+          collectParticipantsFromSteps(paso.pasos, collector);
+        }
+        if (Array.isArray(paso.ramas)) {
+          paso.ramas.forEach((rama) => collectParticipantsFromSteps(rama.pasos || [], collector));
+        }
+      });
+    }
+
+    function validateData(appData) {
+      const warnings = [];
+
+      if (!Array.isArray(appData.participantes) || appData.participantes.length === 0) {
+        warnings.push("No hay participantes globales.");
+      }
+      if (!Array.isArray(appData.diagramas) || appData.diagramas.length === 0) {
+        warnings.push("No hay diagramas para renderizar.");
+        return warnings;
+      }
+
+      const participantIds = new Set(appData.participantes.map((participant) => participant.id));
+
+      appData.diagramas.forEach((diagram) => {
+        if (!diagram.id) {
+          warnings.push("Un diagrama no tiene id.");
+        }
+        if (!Array.isArray(diagram.pasos)) {
+          warnings.push(`${diagram.id || "Diagrama"} no tiene arreglo de pasos.`);
+        }
+
+        const used = getParticipantOrder(diagram);
+        used.forEach((participantId) => {
+          if (!participantIds.has(participantId)) {
+            warnings.push(`${diagram.id}: participante no declarado (${participantId}).`);
+          }
+        });
+
+        validateSteps(diagram.pasos || [], diagram.id, warnings);
+      });
+
+      return warnings;
+    }
+
+    function validateSteps(pasos, diagramId, warnings) {
+      pasos.forEach((paso) => {
+        if (["mensaje", "respuesta", "auto"].includes(paso.tipo)) {
+          if (!paso.desde || !paso.hacia) {
+            warnings.push(`${diagramId}: paso ${paso.id || "sin id"} no tiene desde/hacia completo.`);
+          }
+          if (!paso.mensaje) {
+            warnings.push(`${diagramId}: paso ${paso.id || "sin id"} no tiene mensaje.`);
+          }
+          return;
+        }
+
+        if (paso.tipo === "alt" || paso.tipo === "par") {
+          if (!Array.isArray(paso.ramas) || paso.ramas.length === 0) {
+            warnings.push(`${diagramId}: bloque ${paso.id || paso.tipo} no tiene ramas.`);
+          }
+          (paso.ramas || []).forEach((rama) => validateSteps(rama.pasos || [], diagramId, warnings));
+          return;
+        }
+
+        if (paso.tipo === "opt") {
+          validateSteps(paso.pasos || [], diagramId, warnings);
+          return;
+        }
+
+        warnings.push(`${diagramId}: tipo de paso desconocido (${paso.tipo || "vacio"}).`);
+      });
+    }
+
+    function updateDiagramMeta(diagram) {
+      const cases = Array.isArray(diagram.casos_de_uso) ? diagram.casos_de_uso.join(", ") : "-";
+      const stepCount = countSteps(diagram.pasos || []);
+      const dbObjects = collectDbObjects(diagram.pasos || []);
+      const dbText = dbObjects.length ? dbObjects.join(", ") : "-";
+
+      elements.diagramTitle.textContent = diagram.nombre || diagram.id;
+      elements.diagramSubtitle.textContent = diagram.objetivo || diagram.id;
+      elements.diagramMeta.innerHTML = `
+        <div><dt>Nombre</dt><dd>${escapeHtml(diagram.nombre || diagram.id)}</dd></div>
+        <div><dt>CUS</dt><dd>${escapeHtml(cases)}</dd></div>
+        <div><dt>Pasos</dt><dd>${stepCount}</dd></div>
+        <div><dt>BD</dt><dd>${escapeHtml(dbText)}</dd></div>
+      `;
+    }
+
+    function countSteps(pasos) {
+      return pasos.reduce((total, paso) => {
+        if (paso.ramas) {
+          return total + paso.ramas.reduce((branchTotal, rama) => branchTotal + countSteps(rama.pasos || []), 0);
+        }
+        if (paso.pasos) {
+          return total + countSteps(paso.pasos);
+        }
+        return total + 1;
+      }, 0);
+    }
+
+    function collectDbObjects(pasos) {
+      const objects = [];
+
+      pasos.forEach((paso) => {
+        if (Array.isArray(paso.objetos_bd)) {
+          objects.push(...paso.objetos_bd);
+        }
+        if (Array.isArray(paso.pasos)) {
+          objects.push(...collectDbObjects(paso.pasos));
+        }
+        if (Array.isArray(paso.ramas)) {
+          paso.ramas.forEach((rama) => objects.push(...collectDbObjects(rama.pasos || [])));
+        }
+      });
+
+      return [...new Set(objects)].sort();
+    }
+
+    function renderWarnings(warnings) {
+      elements.warningsList.replaceChildren();
+
+      warnings.slice(0, 12).forEach((warning) => {
+        const item = document.createElement("li");
+        item.textContent = warning;
+        elements.warningsList.appendChild(item);
+      });
+
+      if (warnings.length > 12) {
+        const item = document.createElement("li");
+        item.textContent = `Hay ${warnings.length - 12} aviso(s) mas.`;
+        elements.warningsList.appendChild(item);
+      }
+    }
+
+    function setStatus(message, type) {
+      elements.statusBox.textContent = message;
+      elements.statusBox.className = `status ${type}`;
+    }
+
+    function formatDbObjects(objects) {
+      const chunks = [];
+      for (let index = 0; index < objects.length; index += 3) {
+        chunks.push(objects.slice(index, index + 3).join(", "));
+      }
+      return `BD: ${chunks.map(safeText).join("<br/>")}`;
+    }
+
+    function safeId(value) {
+      return String(value || "SIN_ID").replace(/[^A-Za-z0-9_]/g, "_");
+    }
+
+    function safeText(value) {
+      return String(value ?? "")
+        .replace(/\s+/g, " ")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/`/g, "'")
+        .trim();
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>

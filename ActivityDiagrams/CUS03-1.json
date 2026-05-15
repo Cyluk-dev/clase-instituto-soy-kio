@@ -1,0 +1,157 @@
+{
+  "diagrama_actividad": {
+    "codigo": "CUS03-1",
+    "nombre": "Registrar matricula",
+    "carriles": [
+      {
+        "id": "LANE-SISTEMA",
+        "nombre": "Sistema"
+      },
+      {
+        "id": "LANE-ESTUDIANTE",
+        "nombre": "Estudainte"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "START",
+        "tipo": "InitialNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DATA-01",
+        "tipo": "DataStoreNode",
+        "estereotipo": "<<datastore>>",
+        "nombre": "Base de datos",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-01",
+        "tipo": "Action",
+        "nombre": "Obtener datos del estudiante",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-01",
+        "tipo": "DecisionNode",
+        "pregunta": "Viene de CUS03?",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-02",
+        "tipo": "Action",
+        "nombre": "reservar vacante de estudiante",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-02",
+        "tipo": "DecisionNode",
+        "pregunta": "Viene de CUS05?",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-03",
+        "tipo": "Action",
+        "nombre": "Mover vacande reservada a vacante destinada",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-04",
+        "tipo": "Action",
+        "nombre": "Retornar: Matricula registrada",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-05",
+        "tipo": "Action",
+        "nombre": "Informar \"Lo siento se ha producido un error comuniquese...\"",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "END",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-SISTEMA"
+      }
+    ],
+    "transiciones": [
+      {
+        "origen": "START",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DATA-01",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ObjectFlow"
+      },
+      {
+        "origen": "ACT-01",
+        "destino": "DECISION-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "ACT-02",
+        "guardia": "[SI]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "DECISION-02",
+        "guardia": "[NO]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "ACT-04",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "DATA-01",
+        "guardia": null,
+        "tipo_flujo": "ObjectFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "ACT-03",
+        "guardia": "[SI]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "ACT-05",
+        "guardia": "[NO]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-03",
+        "destino": "DATA-01",
+        "guardia": null,
+        "tipo_flujo": "ObjectFlow"
+      },
+      {
+        "origen": "ACT-03",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-04",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-05",
+        "destino": "END",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      }
+    ]
+  }
+}

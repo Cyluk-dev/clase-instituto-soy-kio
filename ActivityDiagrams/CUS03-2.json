@@ -1,0 +1,168 @@
+{
+  "diagrama_actividad": {
+    "codigo": "CUS03-2",
+    "nombre": "Crear historial de estudiantes matriculados",
+    "carriles": [
+      {
+        "id": "LANE-SISTEMA",
+        "nombre": "Sistema"
+      },
+      {
+        "id": "LANE-ESTUDIANTE",
+        "nombre": "Estudiante"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "START",
+        "tipo": "InitialNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DATA-01",
+        "tipo": "DataStoreNode",
+        "estereotipo": "<<datastore>>",
+        "nombre": "Base de datos",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-01",
+        "tipo": "DecisionNode",
+        "pregunta": "Vino de CUS03?",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-01",
+        "tipo": "Action",
+        "nombre": "Obtener datos de la vacante reservada",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-02",
+        "tipo": "DecisionNode",
+        "pregunta": "Vino de CUS05?",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-02",
+        "tipo": "Action",
+        "nombre": "Guardar reserva en la base de datos en historial de reservas",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-03",
+        "tipo": "Action",
+        "nombre": "Retornar: añadido al historial correctamente",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-04",
+        "tipo": "Action",
+        "nombre": "Obtener datos de la matricula concluida",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-05",
+        "tipo": "Action",
+        "nombre": "Guardar como estudiante matriculado en el hisotrial de matriculaciones",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-06",
+        "tipo": "Action",
+        "nombre": "Mandar al log los datos del error, e informar \"Lo siento ha susedido un error comuniquese con nuestra area administrativa en presencial <<Tiket de error>>\"",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "END-01",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "END-02",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-SISTEMA"
+      }
+    ],
+    "transiciones": [
+      {
+        "origen": "START",
+        "destino": "DECISION-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DATA-01",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ObjectFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "ACT-01",
+        "guardia": "[SI]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "DECISION-02",
+        "guardia": "[NO]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-01",
+        "destino": "ACT-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "DATA-01",
+        "guardia": null,
+        "tipo_flujo": "ObjectFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "ACT-03",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "ACT-04",
+        "guardia": "[SI]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "ACT-06",
+        "guardia": "[NO]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-04",
+        "destino": "ACT-05",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-03",
+        "destino": "END-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-05",
+        "destino": "END-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-06",
+        "destino": "END-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      }
+    ]
+  }
+}

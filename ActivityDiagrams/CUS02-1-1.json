@@ -1,0 +1,192 @@
+{
+  "diagrama_actividad": {
+    "codigo": "CUS02-1-1",
+    "nombre": "Consultar que todos los cursos del ciclo previo se aprovaron",
+    "carriles": [
+      {
+        "id": "LANE-SISTEMA",
+        "nombre": "Sistema"
+      },
+      {
+        "id": "LANE-ESTUDIANTE",
+        "nombre": "Estudiante"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "START",
+        "tipo": "InitialNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DATA-01",
+        "tipo": "DataStoreNode",
+        "estereotipo": "<<datastore>>",
+        "nombre": "Base de datos",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-01",
+        "tipo": "Action",
+        "nombre": "Obtener cursos del estudiante",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-01",
+        "tipo": "DecisionNode",
+        "pregunta": "Hay cursos previos?",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-02",
+        "tipo": "Action",
+        "nombre": "organizar los cursos",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-03",
+        "tipo": "Action",
+        "nombre": "consultar notas",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-02",
+        "tipo": "DecisionNode",
+        "pregunta": "Nota es >= 13?",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-04",
+        "tipo": "Action",
+        "nombre": "Retornar: Cursos aprovados",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-05",
+        "tipo": "Action",
+        "nombre": "Retornar cus02-1-1 \"Tienes cursos desaprovados\"",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "DECISION-03",
+        "tipo": "DecisionNode",
+        "pregunta": "El estudiante es nuevo?",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-06",
+        "tipo": "Action",
+        "nombre": "Retornar: Cursos aprovados",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "ACT-07",
+        "tipo": "Action",
+        "nombre": "Retornar cus02-1-1 \"no se encontraron cursos del ciclo previo, intentelo denuevo mas tarde\"",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "END-01",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-SISTEMA"
+      },
+      {
+        "id": "END-02",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-SISTEMA"
+      }
+    ],
+    "transiciones": [
+      {
+        "origen": "START",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DATA-01",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ObjectFlow"
+      },
+      {
+        "origen": "ACT-01",
+        "destino": "DECISION-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "ACT-02",
+        "guardia": "[Si]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "DECISION-03",
+        "guardia": "[No]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "ACT-03",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-03",
+        "destino": "DECISION-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "ACT-04",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "ACT-05",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-03",
+        "destino": "ACT-06",
+        "guardia": "[Si]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-03",
+        "destino": "ACT-07",
+        "guardia": "[NO]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-04",
+        "destino": "END-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-05",
+        "destino": "END-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-06",
+        "destino": "END-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-07",
+        "destino": "END-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      }
+    ]
+  }
+}

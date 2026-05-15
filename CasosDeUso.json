@@ -1,0 +1,136 @@
+{
+  "diagrama_casos_de_uso": {
+    "nombre": "SoyKio UseCaseDiagram",
+    "sistema": "System",
+    "actores": [
+      {
+        "id": "ACT-01",
+        "nombre": "Estudiante",
+        "tipo": "Principal"
+      },
+      {
+        "id": "ACT-02",
+        "nombre": "Area Administrativa",
+        "tipo": "Secundario"
+      },
+      {
+        "id": "ACT-03",
+        "nombre": "Pasarela de pagos(Stripe)",
+        "tipo": "Secundario"
+      }
+    ],
+    "casos_de_uso": [
+      {
+        "codigo": "CUS01",
+        "nombre": "mostrar programas tecnicos",
+        "actores_asociados": ["ACT-01"],
+        "relaciones": {
+          "includes": ["CUS01-1"],
+          "extended_by": []
+        }
+      },
+      {
+        "codigo": "CUS01-1",
+        "nombre": "Organizar programas tecnicos por ciclos academicos",
+        "actores_asociados": [],
+        "relaciones": {}
+      },
+      {
+        "codigo": "CUS02",
+        "nombre": "Consultar cursos disponibles por ciclo",
+        "puntos_de_extension": ["Seleccionar cursos"],
+        "actores_asociados": ["ACT-01"],
+        "relaciones": {
+          "includes": ["CUS02-1", "CUS02-2"],
+          "extended_by": ["CUS02-3"]
+        }
+      },
+      {
+        "codigo": "CUS02-1",
+        "nombre": "Verificar si aprueba los prerrequisitos",
+        "actores_asociados": [],
+        "relaciones": {
+          "includes": ["CUS02-1-1", "CUS02-1-2"],
+          "extended_by": []
+        }
+      },
+      {
+        "codigo": "CUS02-1-1",
+        "nombre": "Consultar que todos los cursos del ciclo previo se aprobaron",
+        "actores_asociados": [],
+        "relaciones": {}
+      },
+      {
+        "codigo": "CUS02-1-2",
+        "nombre": "Consultar dependencias de cursos",
+        "actores_asociados": [],
+        "relaciones": {}
+      },
+      {
+        "codigo": "CUS02-2",
+        "nombre": "Validar disponibilidad de vacantes",
+        "actores_asociados": [],
+        "relaciones": {}
+      },
+      {
+        "codigo": "CUS02-3",
+        "nombre": "Seleccionar cursos",
+        "actores_asociados": [],
+        "relaciones": {
+          "extends_to": "CUS02"
+        }
+      },
+      {
+        "codigo": "CUS03",
+        "nombre": "Confirmar la matricula",
+        "puntos_de_extension": ["Avisar al estudiante"],
+        "actores_asociados": ["ACT-01"],
+        "relaciones": {
+          "includes": ["CUS03-1", "CUS03-2"],
+          "extended_by": ["CUS03-3"]
+        }
+      },
+      {
+        "codigo": "CUS03-1",
+        "nombre": "Registrar matricula",
+        "actores_asociados": [],
+        "relaciones": {}
+      },
+      {
+        "codigo": "CUS03-2",
+        "nombre": "Crear historial de estudiantes matriculados",
+        "actores_asociados": [],
+        "relaciones": {}
+      },
+      {
+        "codigo": "CUS03-3",
+        "nombre": "Avisar al estudiante",
+        "actores_asociados": [],
+        "relaciones": {
+          "extends_to": "CUS03"
+        }
+      },
+      {
+        "codigo": "CUS04",
+        "nombre": "ver matricula",
+        "actores_asociados": ["ACT-02"],
+        "relaciones": {}
+      },
+      {
+        "codigo": "CUS05",
+        "nombre": "Realizar pago",
+        "actores_asociados": ["ACT-01", "ACT-03"],
+        "relaciones": {
+          "includes": ["CUS05-1"],
+          "extended_by": []
+        }
+      },
+      {
+        "codigo": "CUS05-1",
+        "nombre": "Generar monto a pagar",
+        "actores_asociados": [],
+        "relaciones": {}
+      }
+    ]
+  }
+}

@@ -1,0 +1,1747 @@
+{
+  "diagrama_secuencia": {
+    "nombre": "SoyKio SequenceDiagram",
+    "descripcion": "Representacion JSON de los diagramas de secuencia del sistema SoyKio, alineada con los casos de uso, diagramas de actividad y base de datos existentes.",
+    "version": "1.0",
+    "fuentes_consultadas": [
+      "CasosDeUso.json",
+      "ActivityDiagrams/CUS01.json",
+      "ActivityDiagrams/CUS01-1.json",
+      "ActivityDiagrams/CUS02.json",
+      "ActivityDiagrams/CUS02-1.json",
+      "ActivityDiagrams/CUS02-1-1.json",
+      "ActivityDiagrams/CUS02-1-2.json",
+      "ActivityDiagrams/CUS02-2.json",
+      "ActivityDiagrams/CUS02-3.json",
+      "ActivityDiagrams/CUS03.json",
+      "ActivityDiagrams/CUS03-1.json",
+      "ActivityDiagrams/CUS03-2.json",
+      "ActivityDiagrams/CUS03-3.json",
+      "ActivityDiagrams/CUS04.json",
+      "ActivityDiagrams/CUS05.json",
+      "ActivityDiagrams/CUS05-1.json",
+      "DataBase/01_schema.sql",
+      "DataBase/02_views.sql",
+      "DiagramaDeSecuencia/diagrama_secuencia.md"
+    ],
+    "actores": [
+      {
+        "id": "ACT-01",
+        "nombre": "Estudiante",
+        "tipo": "Principal"
+      },
+      {
+        "id": "ACT-02",
+        "nombre": "Area Administrativa",
+        "tipo": "Secundario"
+      },
+      {
+        "id": "ACT-03",
+        "nombre": "Pasarela de pagos Stripe",
+        "tipo": "Secundario"
+      }
+    ],
+    "participantes": [
+      {
+        "id": "ESTUDIANTE",
+        "nombre": "Estudiante",
+        "tipo": "actor",
+        "actor_ref": "ACT-01"
+      },
+      {
+        "id": "ADMIN",
+        "nombre": "Area Administrativa",
+        "tipo": "actor",
+        "actor_ref": "ACT-02"
+      },
+      {
+        "id": "UI_ESTUDIANTE",
+        "nombre": "Interfaz SoyKio",
+        "tipo": "boundary"
+      },
+      {
+        "id": "UI_ADMIN",
+        "nombre": "Dashboard administrativo",
+        "tipo": "boundary"
+      },
+      {
+        "id": "SISTEMA",
+        "nombre": "Sistema SoyKio",
+        "tipo": "control"
+      },
+      {
+        "id": "BD",
+        "nombre": "Base de datos SoyKio",
+        "tipo": "database"
+      },
+      {
+        "id": "STRIPE",
+        "nombre": "Stripe",
+        "tipo": "external_system",
+        "actor_ref": "ACT-03"
+      }
+    ],
+    "reglas_negocio": [
+      {
+        "id": "RN-01",
+        "descripcion": "Un curso se considera aprobado cuando la nota_final es mayor o igual a 13."
+      },
+      {
+        "id": "RN-02",
+        "descripcion": "Las vacantes disponibles se calculan descontando matriculas en estado RESERVADA o MATRICULADA de la capacidad maxima del salon."
+      },
+      {
+        "id": "RN-03",
+        "descripcion": "La confirmacion inicial de matricula registra una reserva en matriculas con estado RESERVADA."
+      },
+      {
+        "id": "RN-04",
+        "descripcion": "El pago validado cambia la matricula a MATRICULADA y registra eventos de pago y matricula confirmada."
+      },
+      {
+        "id": "RN-05",
+        "descripcion": "Si el estudiante solicita aviso, el sistema marca quiere_aviso y crea una notificacion pendiente."
+      }
+    ],
+    "diagramas": [
+      {
+        "id": "SEQ-FLUJO-ESTUDIANTE",
+        "nombre": "Flujo principal del estudiante",
+        "casos_de_uso": [
+          "CUS01",
+          "CUS01-1",
+          "CUS02",
+          "CUS02-1",
+          "CUS02-1-1",
+          "CUS02-1-2",
+          "CUS02-2",
+          "CUS02-3",
+          "CUS03",
+          "CUS03-1",
+          "CUS03-2",
+          "CUS03-3",
+          "CUS05",
+          "CUS05-1"
+        ],
+        "participantes": [
+          "ESTUDIANTE",
+          "UI_ESTUDIANTE",
+          "SISTEMA",
+          "BD",
+          "STRIPE"
+        ],
+        "objetivo": "Permitir que el estudiante consulte programas, valide cursos disponibles, reserve matricula y complete el pago.",
+        "precondiciones": [
+          "El estudiante existe o sus datos pueden validarse en estudiantes.",
+          "Existen programas, ciclos, cursos, secciones y horarios configurados.",
+          "Stripe esta disponible para procesar el pago."
+        ],
+        "postcondiciones": [
+          "Si el pago es validado, la matricula queda en estado MATRICULADA.",
+          "Si el pago falla, el intento queda registrado y la reserva puede volver a intentarse."
+        ],
+        "pasos": [
+          {
+            "id": "S1",
+            "tipo": "mensaje",
+            "caso_uso": "CUS01",
+            "desde": "ESTUDIANTE",
+            "hacia": "UI_ESTUDIANTE",
+            "mensaje": "Presiona \"ver programas tecnicos\""
+          },
+          {
+            "id": "S2",
+            "tipo": "mensaje",
+            "caso_uso": "CUS01-1",
+            "desde": "UI_ESTUDIANTE",
+            "hacia": "SISTEMA",
+            "mensaje": "Solicitar programas tecnicos organizados por ciclos"
+          },
+          {
+            "id": "S3",
+            "tipo": "mensaje",
+            "caso_uso": "CUS01-1",
+            "desde": "SISTEMA",
+            "hacia": "BD",
+            "mensaje": "Consultar programas, ciclos y cursos activos",
+            "objetos_bd": [
+              "vw_programas_ciclos_cursos",
+              "programas_tecnicos",
+              "ciclos_academicos",
+              "ciclo_cursos",
+              "cursos"
+            ]
+          },
+          {
+            "id": "S4",
+            "tipo": "alt",
+            "nombre": "Resultado de consulta de programas",
+            "ramas": [
+              {
+                "condicion": "Existen programas activos",
+                "pasos": [
+                  {
+                    "id": "S4.1",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Retorna programas, ciclos y cursos"
+                  },
+                  {
+                    "id": "S4.2",
+                    "tipo": "auto",
+                    "desde": "SISTEMA",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Agrupar programas tecnicos por ciclos academicos"
+                  },
+                  {
+                    "id": "S4.3",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Enviar lista organizada de programas"
+                  },
+                  {
+                    "id": "S4.4",
+                    "tipo": "respuesta",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "ESTUDIANTE",
+                    "mensaje": "Renderiza programas disponibles"
+                  }
+                ]
+              },
+              {
+                "condicion": "No existen programas activos",
+                "pasos": [
+                  {
+                    "id": "S4.5",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Sin programas activos"
+                  },
+                  {
+                    "id": "S4.6",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Alerta de programas no disponibles"
+                  },
+                  {
+                    "id": "S4.7",
+                    "tipo": "respuesta",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "ESTUDIANTE",
+                    "mensaje": "Muestra alerta y conserva la pantalla de consulta"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "S5",
+            "tipo": "mensaje",
+            "caso_uso": "CUS02",
+            "desde": "ESTUDIANTE",
+            "hacia": "UI_ESTUDIANTE",
+            "mensaje": "Selecciona un programa de interes"
+          },
+          {
+            "id": "S6",
+            "tipo": "mensaje",
+            "caso_uso": "CUS02",
+            "desde": "UI_ESTUDIANTE",
+            "hacia": "SISTEMA",
+            "mensaje": "Consultar cursos disponibles por ciclo"
+          },
+          {
+            "id": "S7",
+            "tipo": "par",
+            "nombre": "Validaciones para cursos disponibles",
+            "ramas": [
+              {
+                "nombre": "CUS02-1-1 - cursos del ciclo previo",
+                "pasos": [
+                  {
+                    "id": "S7.1",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Consultar historial y cursos aprobados del estudiante",
+                    "objetos_bd": [
+                      "vw_historial_academico_estudiante",
+                      "vw_cursos_aprobados_estudiante",
+                      "matricula_cursos",
+                      "matriculas"
+                    ]
+                  },
+                  {
+                    "id": "S7.2",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Retorna cursos cursados, estados y notas"
+                  },
+                  {
+                    "id": "S7.3",
+                    "tipo": "auto",
+                    "desde": "SISTEMA",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Validar si todos los cursos previos estan aprobados con nota >= 13"
+                  }
+                ]
+              },
+              {
+                "nombre": "CUS02-1-2 - dependencias de cursos",
+                "pasos": [
+                  {
+                    "id": "S7.4",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Consultar prerrequisitos del ciclo siguiente",
+                    "objetos_bd": [
+                      "vw_dependencias_cursos",
+                      "curso_prerrequisitos",
+                      "ciclo_cursos",
+                      "cursos"
+                    ]
+                  },
+                  {
+                    "id": "S7.5",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Retorna dependencias y cursos requeridos"
+                  },
+                  {
+                    "id": "S7.6",
+                    "tipo": "auto",
+                    "desde": "SISTEMA",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Comparar prerrequisitos con cursos aprobados"
+                  }
+                ]
+              },
+              {
+                "nombre": "CUS02-2 - disponibilidad de vacantes",
+                "pasos": [
+                  {
+                    "id": "S7.7",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Consultar secciones, salones, horarios y matriculas activas",
+                    "objetos_bd": [
+                      "vw_vacantes_por_seccion",
+                      "vw_horarios_disponibles",
+                      "secciones_ciclo",
+                      "salones",
+                      "horarios_seccion",
+                      "matriculas"
+                    ]
+                  },
+                  {
+                    "id": "S7.8",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Retorna capacidad, ocupacion y vacantes disponibles"
+                  },
+                  {
+                    "id": "S7.9",
+                    "tipo": "auto",
+                    "desde": "SISTEMA",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Descartar secciones sin cupo"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "S8",
+            "tipo": "alt",
+            "nombre": "Resultado de validaciones de cursos",
+            "ramas": [
+              {
+                "condicion": "Cumple prerrequisitos y hay vacantes",
+                "pasos": [
+                  {
+                    "id": "S8.1",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Obtener oferta disponible con cursos, ciclos y horarios",
+                    "objetos_bd": [
+                      "vw_horarios_disponibles",
+                      "vw_programas_ciclos_cursos"
+                    ]
+                  },
+                  {
+                    "id": "S8.2",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Oferta disponible"
+                  },
+                  {
+                    "id": "S8.3",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Enviar cursos, ciclos, horarios y opcion de encuesta"
+                  },
+                  {
+                    "id": "S8.4",
+                    "tipo": "respuesta",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "ESTUDIANTE",
+                    "mensaje": "Muestra ciclos y cursos disponibles"
+                  },
+                  {
+                    "id": "S8.5",
+                    "tipo": "opt",
+                    "nombre": "CUS02-3 - encuesta de interes",
+                    "condicion": "El estudiante presiona \"quiero responder unas preguntas\"",
+                    "pasos": [
+                      {
+                        "id": "S8.5.1",
+                        "tipo": "mensaje",
+                        "desde": "ESTUDIANTE",
+                        "hacia": "UI_ESTUDIANTE",
+                        "mensaje": "Selecciona cursos favoritos y agrega comentario"
+                      },
+                      {
+                        "id": "S8.5.2",
+                        "tipo": "mensaje",
+                        "desde": "UI_ESTUDIANTE",
+                        "hacia": "SISTEMA",
+                        "mensaje": "Guardar respuestas de encuesta"
+                      },
+                      {
+                        "id": "S8.5.3",
+                        "tipo": "mensaje",
+                        "desde": "SISTEMA",
+                        "hacia": "BD",
+                        "mensaje": "Insertar encuesta y cursos seleccionados",
+                        "objetos_bd": [
+                          "encuestas_interes",
+                          "encuesta_interes_cursos"
+                        ]
+                      },
+                      {
+                        "id": "S8.5.4",
+                        "tipo": "respuesta",
+                        "desde": "BD",
+                        "hacia": "SISTEMA",
+                        "mensaje": "Encuesta guardada"
+                      },
+                      {
+                        "id": "S8.5.5",
+                        "tipo": "respuesta",
+                        "desde": "SISTEMA",
+                        "hacia": "UI_ESTUDIANTE",
+                        "mensaje": "Confirmacion \"Gracias por tu tiempo\""
+                      }
+                    ]
+                  },
+                  {
+                    "id": "S8.6",
+                    "tipo": "mensaje",
+                    "desde": "ESTUDIANTE",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Elige ciclo disponible"
+                  },
+                  {
+                    "id": "S8.7",
+                    "tipo": "mensaje",
+                    "caso_uso": "CUS03",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Confirmar matricula"
+                  },
+                  {
+                    "id": "S8.8",
+                    "tipo": "mensaje",
+                    "caso_uso": "CUS03-1",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Obtener estudiante y seccion seleccionada",
+                    "objetos_bd": [
+                      "estudiantes",
+                      "secciones_ciclo"
+                    ]
+                  },
+                  {
+                    "id": "S8.9",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Datos validados"
+                  },
+                  {
+                    "id": "S8.10",
+                    "tipo": "mensaje",
+                    "caso_uso": "CUS03-1",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Insertar matricula con estado RESERVADA y origen CUS03",
+                    "objetos_bd": [
+                      "matriculas"
+                    ]
+                  },
+                  {
+                    "id": "S8.11",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Matricula reservada"
+                  },
+                  {
+                    "id": "S8.12",
+                    "tipo": "mensaje",
+                    "caso_uso": "CUS03-2",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Registrar evento RESERVA_REGISTRADA para historial de reservas",
+                    "objetos_bd": [
+                      "matricula_eventos",
+                      "vw_historial_reservas"
+                    ]
+                  },
+                  {
+                    "id": "S8.13",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Historial de reserva actualizado"
+                  },
+                  {
+                    "id": "S8.14",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Matricula registrada como reserva"
+                  },
+                  {
+                    "id": "S8.15",
+                    "tipo": "opt",
+                    "nombre": "CUS03-3 - aviso al estudiante",
+                    "condicion": "El estudiante quiere que le avisen sobre su matricula",
+                    "pasos": [
+                      {
+                        "id": "S8.15.1",
+                        "tipo": "mensaje",
+                        "desde": "ESTUDIANTE",
+                        "hacia": "UI_ESTUDIANTE",
+                        "mensaje": "Confirma que desea ser avisado"
+                      },
+                      {
+                        "id": "S8.15.2",
+                        "tipo": "mensaje",
+                        "desde": "UI_ESTUDIANTE",
+                        "hacia": "SISTEMA",
+                        "mensaje": "Registrar solicitud de aviso"
+                      },
+                      {
+                        "id": "S8.15.3",
+                        "tipo": "mensaje",
+                        "desde": "SISTEMA",
+                        "hacia": "BD",
+                        "mensaje": "Actualizar quiere_aviso, insertar notificacion y evento AVISO_SOLICITADO",
+                        "objetos_bd": [
+                          "matriculas",
+                          "notificaciones_estudiante",
+                          "matricula_eventos"
+                        ]
+                      },
+                      {
+                        "id": "S8.15.4",
+                        "tipo": "respuesta",
+                        "desde": "BD",
+                        "hacia": "SISTEMA",
+                        "mensaje": "Aviso pendiente registrado"
+                      },
+                      {
+                        "id": "S8.15.5",
+                        "tipo": "respuesta",
+                        "desde": "SISTEMA",
+                        "hacia": "UI_ESTUDIANTE",
+                        "mensaje": "Aviso creado"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "S8.16",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Habilitar boton \"pagar ahora\""
+                  },
+                  {
+                    "id": "S8.17",
+                    "tipo": "mensaje",
+                    "caso_uso": "CUS05",
+                    "desde": "ESTUDIANTE",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Presiona \"pagar ahora\""
+                  },
+                  {
+                    "id": "S8.18",
+                    "tipo": "mensaje",
+                    "caso_uso": "CUS05-1",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Iniciar pago de matricula"
+                  },
+                  {
+                    "id": "S8.19",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Obtener matricula reservada y monto_total",
+                    "objetos_bd": [
+                      "matriculas",
+                      "estudiantes"
+                    ]
+                  },
+                  {
+                    "id": "S8.20",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Datos de pago"
+                  },
+                  {
+                    "id": "S8.21",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "STRIPE",
+                    "mensaje": "Enviar monto, moneda y datos de matricula"
+                  },
+                  {
+                    "id": "S8.22",
+                    "tipo": "alt",
+                    "nombre": "Resultado de pago Stripe",
+                    "ramas": [
+                      {
+                        "condicion": "Pago validado",
+                        "pasos": [
+                          {
+                            "id": "S8.22.1",
+                            "tipo": "respuesta",
+                            "desde": "STRIPE",
+                            "hacia": "SISTEMA",
+                            "mensaje": "Pago validado"
+                          },
+                          {
+                            "id": "S8.22.2",
+                            "tipo": "mensaje",
+                            "desde": "SISTEMA",
+                            "hacia": "BD",
+                            "mensaje": "Insertar pago VALIDADO",
+                            "objetos_bd": [
+                              "pagos"
+                            ]
+                          },
+                          {
+                            "id": "S8.22.3",
+                            "tipo": "mensaje",
+                            "desde": "SISTEMA",
+                            "hacia": "BD",
+                            "mensaje": "Actualizar matricula a MATRICULADA y registrar eventos PAGO_VALIDADO y MATRICULA_CONFIRMADA",
+                            "objetos_bd": [
+                              "matriculas",
+                              "matricula_eventos",
+                              "vw_historial_matriculas"
+                            ]
+                          },
+                          {
+                            "id": "S8.22.4",
+                            "tipo": "respuesta",
+                            "desde": "BD",
+                            "hacia": "SISTEMA",
+                            "mensaje": "Pago y matricula confirmados"
+                          },
+                          {
+                            "id": "S8.22.5",
+                            "tipo": "respuesta",
+                            "desde": "SISTEMA",
+                            "hacia": "UI_ESTUDIANTE",
+                            "mensaje": "Pago correcto"
+                          },
+                          {
+                            "id": "S8.22.6",
+                            "tipo": "respuesta",
+                            "desde": "UI_ESTUDIANTE",
+                            "hacia": "ESTUDIANTE",
+                            "mensaje": "Muestra confirmacion y boton aceptar"
+                          }
+                        ]
+                      },
+                      {
+                        "condicion": "Pago rechazado",
+                        "pasos": [
+                          {
+                            "id": "S8.22.7",
+                            "tipo": "respuesta",
+                            "desde": "STRIPE",
+                            "hacia": "SISTEMA",
+                            "mensaje": "Pago no valido"
+                          },
+                          {
+                            "id": "S8.22.8",
+                            "tipo": "mensaje",
+                            "desde": "SISTEMA",
+                            "hacia": "BD",
+                            "mensaje": "Insertar pago RECHAZADO y evento PAGO_RECHAZADO",
+                            "objetos_bd": [
+                              "pagos",
+                              "matricula_eventos"
+                            ]
+                          },
+                          {
+                            "id": "S8.22.9",
+                            "tipo": "respuesta",
+                            "desde": "SISTEMA",
+                            "hacia": "UI_ESTUDIANTE",
+                            "mensaje": "Pago no valido, puede intentar de nuevo"
+                          }
+                        ]
+                      },
+                      {
+                        "condicion": "Error de pasarela o sistema",
+                        "pasos": [
+                          {
+                            "id": "S8.22.10",
+                            "tipo": "respuesta",
+                            "desde": "STRIPE",
+                            "hacia": "SISTEMA",
+                            "mensaje": "Error al procesar pago"
+                          },
+                          {
+                            "id": "S8.22.11",
+                            "tipo": "mensaje",
+                            "desde": "SISTEMA",
+                            "hacia": "BD",
+                            "mensaje": "Insertar pago ERROR, evento ERROR_REGISTRADO y detalle en errores_sistema",
+                            "objetos_bd": [
+                              "pagos",
+                              "matricula_eventos",
+                              "errores_sistema"
+                            ]
+                          },
+                          {
+                            "id": "S8.22.12",
+                            "tipo": "respuesta",
+                            "desde": "SISTEMA",
+                            "hacia": "UI_ESTUDIANTE",
+                            "mensaje": "Alerta de error, intentar de nuevo"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "condicion": "No cumple prerrequisitos",
+                "pasos": [
+                  {
+                    "id": "S8.23",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Alertas de cursos desaprobados o cursos previos faltantes"
+                  },
+                  {
+                    "id": "S8.24",
+                    "tipo": "respuesta",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "ESTUDIANTE",
+                    "mensaje": "Muestra alertas y no permite elegir ciclo"
+                  }
+                ]
+              },
+              {
+                "condicion": "No hay vacantes",
+                "pasos": [
+                  {
+                    "id": "S8.25",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Alerta \"no tenemos vacantes actualmente\""
+                  },
+                  {
+                    "id": "S8.26",
+                    "tipo": "respuesta",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "ESTUDIANTE",
+                    "mensaje": "Muestra alerta de vacantes no disponibles"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SEQ-CUS01",
+        "nombre": "CUS01 - Mostrar programas tecnicos",
+        "casos_de_uso": [
+          "CUS01",
+          "CUS01-1"
+        ],
+        "participantes": [
+          "ESTUDIANTE",
+          "UI_ESTUDIANTE",
+          "SISTEMA",
+          "BD"
+        ],
+        "pasos": [
+          {
+            "id": "CUS01-S1",
+            "tipo": "mensaje",
+            "desde": "ESTUDIANTE",
+            "hacia": "UI_ESTUDIANTE",
+            "mensaje": "Presiona \"ver programas tecnicos\""
+          },
+          {
+            "id": "CUS01-S2",
+            "tipo": "mensaje",
+            "desde": "UI_ESTUDIANTE",
+            "hacia": "SISTEMA",
+            "mensaje": "Solicitar lista de programas y ciclos"
+          },
+          {
+            "id": "CUS01-S3",
+            "tipo": "mensaje",
+            "desde": "SISTEMA",
+            "hacia": "BD",
+            "mensaje": "Consultar programas_tecnicos activos, ciclos_academicos y ciclo_cursos",
+            "objetos_bd": [
+              "programas_tecnicos",
+              "ciclos_academicos",
+              "ciclo_cursos",
+              "cursos",
+              "vw_programas_ciclos_cursos"
+            ]
+          },
+          {
+            "id": "CUS01-S4",
+            "tipo": "alt",
+            "nombre": "Programas encontrados",
+            "ramas": [
+              {
+                "condicion": "Hay programas",
+                "pasos": [
+                  {
+                    "id": "CUS01-S4.1",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Lista de programas con ciclos"
+                  },
+                  {
+                    "id": "CUS01-S4.2",
+                    "tipo": "auto",
+                    "desde": "SISTEMA",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Agrupar programas por ciclos academicos"
+                  },
+                  {
+                    "id": "CUS01-S4.3",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Lista completa organizada"
+                  },
+                  {
+                    "id": "CUS01-S4.4",
+                    "tipo": "respuesta",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "ESTUDIANTE",
+                    "mensaje": "Visualiza programas"
+                  }
+                ]
+              },
+              {
+                "condicion": "No hay programas",
+                "pasos": [
+                  {
+                    "id": "CUS01-S4.5",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Sin resultados"
+                  },
+                  {
+                    "id": "CUS01-S4.6",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Alerta de programas no disponibles"
+                  },
+                  {
+                    "id": "CUS01-S4.7",
+                    "tipo": "respuesta",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "ESTUDIANTE",
+                    "mensaje": "Muestra alerta"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SEQ-CUS02",
+        "nombre": "CUS02 - Consultar cursos disponibles por ciclo",
+        "casos_de_uso": [
+          "CUS02",
+          "CUS02-1",
+          "CUS02-1-1",
+          "CUS02-1-2",
+          "CUS02-2",
+          "CUS02-3"
+        ],
+        "participantes": [
+          "ESTUDIANTE",
+          "UI_ESTUDIANTE",
+          "SISTEMA",
+          "BD"
+        ],
+        "pasos": [
+          {
+            "id": "CUS02-S1",
+            "tipo": "mensaje",
+            "desde": "ESTUDIANTE",
+            "hacia": "UI_ESTUDIANTE",
+            "mensaje": "Da click en un programa que le interesa"
+          },
+          {
+            "id": "CUS02-S2",
+            "tipo": "mensaje",
+            "desde": "UI_ESTUDIANTE",
+            "hacia": "SISTEMA",
+            "mensaje": "Consultar cursos disponibles por ciclo"
+          },
+          {
+            "id": "CUS02-S3",
+            "tipo": "par",
+            "nombre": "Validar prerrequisitos, dependencias y vacantes",
+            "ramas": [
+              {
+                "nombre": "Verificar si aprueba prerrequisitos",
+                "pasos": [
+                  {
+                    "id": "CUS02-S3.1",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Consultar cursos del estudiante, notas y cursos aprobados",
+                    "objetos_bd": [
+                      "matricula_cursos",
+                      "vw_cursos_aprobados_estudiante"
+                    ]
+                  },
+                  {
+                    "id": "CUS02-S3.2",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Consultar dependencias de cursos",
+                    "objetos_bd": [
+                      "curso_prerrequisitos",
+                      "vw_dependencias_cursos"
+                    ]
+                  },
+                  {
+                    "id": "CUS02-S3.3",
+                    "tipo": "auto",
+                    "desde": "SISTEMA",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Juntar alertas o responder que cumple todos los prerrequisitos"
+                  }
+                ]
+              },
+              {
+                "nombre": "Validar disponibilidad de vacantes",
+                "pasos": [
+                  {
+                    "id": "CUS02-S3.4",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Obtener salones, capacidad maxima y cantidad de matriculas activas",
+                    "objetos_bd": [
+                      "salones",
+                      "secciones_ciclo",
+                      "matriculas",
+                      "vw_vacantes_por_seccion"
+                    ]
+                  },
+                  {
+                    "id": "CUS02-S3.5",
+                    "tipo": "auto",
+                    "desde": "SISTEMA",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Comparar capacidad con ocupacion y descartar salones llenos"
+                  }
+                ]
+              },
+              {
+                "nombre": "Preparar encuesta opcional",
+                "pasos": [
+                  {
+                    "id": "CUS02-S3.6",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Renderizar boton \"quieres responder unas preguntas\""
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "CUS02-S4",
+            "tipo": "alt",
+            "nombre": "Resultado de consulta",
+            "ramas": [
+              {
+                "condicion": "Cumple requisitos y hay vacantes",
+                "pasos": [
+                  {
+                    "id": "CUS02-S4.1",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Obtener datos de ciclos disponibles",
+                    "objetos_bd": [
+                      "vw_horarios_disponibles",
+                      "vw_programas_ciclos_cursos"
+                    ]
+                  },
+                  {
+                    "id": "CUS02-S4.2",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Renderizar cursos, ciclos y opciones para elegir ciclo"
+                  },
+                  {
+                    "id": "CUS02-S4.3",
+                    "tipo": "respuesta",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "ESTUDIANTE",
+                    "mensaje": "Muestra ciclos y cursos disponibles"
+                  }
+                ]
+              },
+              {
+                "condicion": "Tiene cursos desaprobados",
+                "pasos": [
+                  {
+                    "id": "CUS02-S4.4",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Alerta de cursos desaprobados"
+                  }
+                ]
+              },
+              {
+                "condicion": "Faltan cursos previos",
+                "pasos": [
+                  {
+                    "id": "CUS02-S4.5",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Alerta con cursos previos faltantes"
+                  }
+                ]
+              },
+              {
+                "condicion": "No hay vacantes",
+                "pasos": [
+                  {
+                    "id": "CUS02-S4.6",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Alerta \"no tenemos vacantes actualmente\""
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SEQ-CUS02-3",
+        "nombre": "CUS02-3 - Seleccionar cursos de interes",
+        "casos_de_uso": [
+          "CUS02-3"
+        ],
+        "participantes": [
+          "ESTUDIANTE",
+          "UI_ESTUDIANTE",
+          "SISTEMA",
+          "BD"
+        ],
+        "pasos": [
+          {
+            "id": "CUS02-3-S1",
+            "tipo": "mensaje",
+            "desde": "ESTUDIANTE",
+            "hacia": "UI_ESTUDIANTE",
+            "mensaje": "Presiona \"quiero responder unas preguntas\""
+          },
+          {
+            "id": "CUS02-3-S2",
+            "tipo": "mensaje",
+            "desde": "UI_ESTUDIANTE",
+            "hacia": "SISTEMA",
+            "mensaje": "Obtener cursos del siguiente ciclo"
+          },
+          {
+            "id": "CUS02-3-S3",
+            "tipo": "mensaje",
+            "desde": "SISTEMA",
+            "hacia": "BD",
+            "mensaje": "Consultar ciclo_cursos del ciclo siguiente",
+            "objetos_bd": [
+              "ciclo_cursos",
+              "cursos"
+            ]
+          },
+          {
+            "id": "CUS02-3-S4",
+            "tipo": "respuesta",
+            "desde": "BD",
+            "hacia": "SISTEMA",
+            "mensaje": "Cursos disponibles"
+          },
+          {
+            "id": "CUS02-3-S5",
+            "tipo": "respuesta",
+            "desde": "SISTEMA",
+            "hacia": "UI_ESTUDIANTE",
+            "mensaje": "Preguntas, cursos y boton skip"
+          },
+          {
+            "id": "CUS02-3-S6",
+            "tipo": "alt",
+            "nombre": "Respuesta a encuesta",
+            "ramas": [
+              {
+                "condicion": "Responde preguntas",
+                "pasos": [
+                  {
+                    "id": "CUS02-3-S6.1",
+                    "tipo": "mensaje",
+                    "desde": "ESTUDIANTE",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Selecciona cursos favoritos y comenta"
+                  },
+                  {
+                    "id": "CUS02-3-S6.2",
+                    "tipo": "mensaje",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Guardar respuestas"
+                  },
+                  {
+                    "id": "CUS02-3-S6.3",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Insertar encuestas_interes y encuesta_interes_cursos",
+                    "objetos_bd": [
+                      "encuestas_interes",
+                      "encuesta_interes_cursos"
+                    ]
+                  },
+                  {
+                    "id": "CUS02-3-S6.4",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Respuesta guardada"
+                  }
+                ]
+              },
+              {
+                "condicion": "Presiona skip",
+                "pasos": [
+                  {
+                    "id": "CUS02-3-S6.5",
+                    "tipo": "mensaje",
+                    "desde": "ESTUDIANTE",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Salta pregunta actual"
+                  },
+                  {
+                    "id": "CUS02-3-S6.6",
+                    "tipo": "mensaje",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Omitir respuesta sin guardar seleccion"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "CUS02-3-S7",
+            "tipo": "respuesta",
+            "desde": "SISTEMA",
+            "hacia": "UI_ESTUDIANTE",
+            "mensaje": "Gracias por tu tiempo"
+          }
+        ]
+      },
+      {
+        "id": "SEQ-CUS03",
+        "nombre": "CUS03 - Confirmar matricula",
+        "casos_de_uso": [
+          "CUS03",
+          "CUS03-1",
+          "CUS03-2",
+          "CUS03-3"
+        ],
+        "participantes": [
+          "ESTUDIANTE",
+          "UI_ESTUDIANTE",
+          "SISTEMA",
+          "BD"
+        ],
+        "pasos": [
+          {
+            "id": "CUS03-S1",
+            "tipo": "mensaje",
+            "desde": "ESTUDIANTE",
+            "hacia": "UI_ESTUDIANTE",
+            "mensaje": "Elige ciclo disponible"
+          },
+          {
+            "id": "CUS03-S2",
+            "tipo": "mensaje",
+            "desde": "UI_ESTUDIANTE",
+            "hacia": "SISTEMA",
+            "mensaje": "Confirmar matricula"
+          },
+          {
+            "id": "CUS03-S3",
+            "tipo": "mensaje",
+            "desde": "SISTEMA",
+            "hacia": "BD",
+            "mensaje": "Obtener datos del estudiante y seccion seleccionada",
+            "objetos_bd": [
+              "estudiantes",
+              "secciones_ciclo"
+            ]
+          },
+          {
+            "id": "CUS03-S4",
+            "tipo": "mensaje",
+            "desde": "SISTEMA",
+            "hacia": "BD",
+            "mensaje": "Reservar vacante en matriculas",
+            "objetos_bd": [
+              "matriculas"
+            ]
+          },
+          {
+            "id": "CUS03-S5",
+            "tipo": "alt",
+            "nombre": "Registro de reserva",
+            "ramas": [
+              {
+                "condicion": "Reserva registrada",
+                "pasos": [
+                  {
+                    "id": "CUS03-S5.1",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Matricula reservada"
+                  },
+                  {
+                    "id": "CUS03-S5.2",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Registrar evento RESERVA_REGISTRADA",
+                    "objetos_bd": [
+                      "matricula_eventos"
+                    ]
+                  },
+                  {
+                    "id": "CUS03-S5.3",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Matricula registrada correctamente"
+                  },
+                  {
+                    "id": "CUS03-S5.4",
+                    "tipo": "alt",
+                    "nombre": "Solicitud de aviso",
+                    "ramas": [
+                      {
+                        "condicion": "Quiere aviso",
+                        "pasos": [
+                          {
+                            "id": "CUS03-S5.4.1",
+                            "tipo": "mensaje",
+                            "desde": "ESTUDIANTE",
+                            "hacia": "UI_ESTUDIANTE",
+                            "mensaje": "Solicita aviso de matricula"
+                          },
+                          {
+                            "id": "CUS03-S5.4.2",
+                            "tipo": "mensaje",
+                            "desde": "UI_ESTUDIANTE",
+                            "hacia": "SISTEMA",
+                            "mensaje": "Registrar aviso"
+                          },
+                          {
+                            "id": "CUS03-S5.4.3",
+                            "tipo": "mensaje",
+                            "desde": "SISTEMA",
+                            "hacia": "BD",
+                            "mensaje": "Actualizar quiere_aviso, insertar notificacion y evento AVISO_SOLICITADO",
+                            "objetos_bd": [
+                              "matriculas",
+                              "notificaciones_estudiante",
+                              "matricula_eventos"
+                            ]
+                          },
+                          {
+                            "id": "CUS03-S5.4.4",
+                            "tipo": "respuesta",
+                            "desde": "SISTEMA",
+                            "hacia": "UI_ESTUDIANTE",
+                            "mensaje": "Aviso creado"
+                          }
+                        ]
+                      },
+                      {
+                        "condicion": "No quiere aviso",
+                        "pasos": [
+                          {
+                            "id": "CUS03-S5.4.5",
+                            "tipo": "respuesta",
+                            "desde": "UI_ESTUDIANTE",
+                            "hacia": "ESTUDIANTE",
+                            "mensaje": "Muestra reserva generada"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "condicion": "Error al reservar o crear historial",
+                "pasos": [
+                  {
+                    "id": "CUS03-S5.5",
+                    "tipo": "respuesta",
+                    "desde": "BD",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Error de registro"
+                  },
+                  {
+                    "id": "CUS03-S5.6",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Insertar error del sistema",
+                    "objetos_bd": [
+                      "errores_sistema"
+                    ]
+                  },
+                  {
+                    "id": "CUS03-S5.7",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Alerta de error y mensaje de reintento"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "SEQ-CUS04",
+        "nombre": "CUS04 - Ver matricula desde administracion",
+        "casos_de_uso": [
+          "CUS04"
+        ],
+        "participantes": [
+          "ADMIN",
+          "UI_ADMIN",
+          "SISTEMA",
+          "BD"
+        ],
+        "pasos": [
+          {
+            "id": "CUS04-S1",
+            "tipo": "mensaje",
+            "desde": "ADMIN",
+            "hacia": "UI_ADMIN",
+            "mensaje": "Presiona \"ver matriculas\""
+          },
+          {
+            "id": "CUS04-S2",
+            "tipo": "mensaje",
+            "desde": "UI_ADMIN",
+            "hacia": "SISTEMA",
+            "mensaje": "Solicitar historiales de reservas y matriculas"
+          },
+          {
+            "id": "CUS04-S3",
+            "tipo": "mensaje",
+            "desde": "SISTEMA",
+            "hacia": "BD",
+            "mensaje": "Consultar historial de reservas",
+            "objetos_bd": [
+              "vw_historial_reservas"
+            ]
+          },
+          {
+            "id": "CUS04-S4",
+            "tipo": "respuesta",
+            "desde": "BD",
+            "hacia": "SISTEMA",
+            "mensaje": "Historial de reservas"
+          },
+          {
+            "id": "CUS04-S5",
+            "tipo": "mensaje",
+            "desde": "SISTEMA",
+            "hacia": "BD",
+            "mensaje": "Consultar historial de matriculas concluidas",
+            "objetos_bd": [
+              "vw_historial_matriculas"
+            ]
+          },
+          {
+            "id": "CUS04-S6",
+            "tipo": "respuesta",
+            "desde": "BD",
+            "hacia": "SISTEMA",
+            "mensaje": "Historial de matriculas concluidas"
+          },
+          {
+            "id": "CUS04-S7",
+            "tipo": "respuesta",
+            "desde": "SISTEMA",
+            "hacia": "UI_ADMIN",
+            "mensaje": "Historiales consolidados"
+          },
+          {
+            "id": "CUS04-S8",
+            "tipo": "respuesta",
+            "desde": "UI_ADMIN",
+            "hacia": "ADMIN",
+            "mensaje": "Renderiza reservas y matriculas"
+          }
+        ]
+      },
+      {
+        "id": "SEQ-CUS05",
+        "nombre": "CUS05 - Realizar pago",
+        "casos_de_uso": [
+          "CUS05",
+          "CUS05-1"
+        ],
+        "participantes": [
+          "ESTUDIANTE",
+          "UI_ESTUDIANTE",
+          "SISTEMA",
+          "BD",
+          "STRIPE"
+        ],
+        "pasos": [
+          {
+            "id": "CUS05-S1",
+            "tipo": "mensaje",
+            "desde": "SISTEMA",
+            "hacia": "BD",
+            "mensaje": "Obtener matricula reservada",
+            "objetos_bd": [
+              "matriculas"
+            ]
+          },
+          {
+            "id": "CUS05-S2",
+            "tipo": "respuesta",
+            "desde": "BD",
+            "hacia": "SISTEMA",
+            "mensaje": "Matricula y monto_total"
+          },
+          {
+            "id": "CUS05-S3",
+            "tipo": "respuesta",
+            "desde": "SISTEMA",
+            "hacia": "UI_ESTUDIANTE",
+            "mensaje": "Habilitar boton \"pagar ahora\""
+          },
+          {
+            "id": "CUS05-S4",
+            "tipo": "mensaje",
+            "desde": "ESTUDIANTE",
+            "hacia": "UI_ESTUDIANTE",
+            "mensaje": "Presiona \"pagar ahora\""
+          },
+          {
+            "id": "CUS05-S5",
+            "tipo": "mensaje",
+            "desde": "UI_ESTUDIANTE",
+            "hacia": "SISTEMA",
+            "mensaje": "Generar pago"
+          },
+          {
+            "id": "CUS05-S6",
+            "tipo": "mensaje",
+            "desde": "SISTEMA",
+            "hacia": "BD",
+            "mensaje": "Consultar datos de estudiante, matricula y monto",
+            "objetos_bd": [
+              "estudiantes",
+              "matriculas",
+              "vw_pagos_matricula"
+            ]
+          },
+          {
+            "id": "CUS05-S7",
+            "tipo": "mensaje",
+            "desde": "SISTEMA",
+            "hacia": "STRIPE",
+            "mensaje": "Enviar datos de pago"
+          },
+          {
+            "id": "CUS05-S8",
+            "tipo": "alt",
+            "nombre": "Validacion de pago",
+            "ramas": [
+              {
+                "condicion": "Pago validado",
+                "pasos": [
+                  {
+                    "id": "CUS05-S8.1",
+                    "tipo": "respuesta",
+                    "desde": "STRIPE",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Validacion aprobada"
+                  },
+                  {
+                    "id": "CUS05-S8.2",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Insertar pago VALIDADO",
+                    "objetos_bd": [
+                      "pagos"
+                    ]
+                  },
+                  {
+                    "id": "CUS05-S8.3",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Actualizar matricula a MATRICULADA y registrar eventos PAGO_VALIDADO y MATRICULA_CONFIRMADA",
+                    "objetos_bd": [
+                      "matriculas",
+                      "matricula_eventos"
+                    ]
+                  },
+                  {
+                    "id": "CUS05-S8.4",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Pago correcto"
+                  },
+                  {
+                    "id": "CUS05-S8.5",
+                    "tipo": "respuesta",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "ESTUDIANTE",
+                    "mensaje": "Renderiza confirmacion y boton aceptar"
+                  },
+                  {
+                    "id": "CUS05-S8.6",
+                    "tipo": "mensaje",
+                    "desde": "ESTUDIANTE",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Presiona aceptar"
+                  },
+                  {
+                    "id": "CUS05-S8.7",
+                    "tipo": "mensaje",
+                    "desde": "UI_ESTUDIANTE",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Regresar a inicio"
+                  }
+                ]
+              },
+              {
+                "condicion": "Pago no valido",
+                "pasos": [
+                  {
+                    "id": "CUS05-S8.8",
+                    "tipo": "respuesta",
+                    "desde": "STRIPE",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Pago rechazado"
+                  },
+                  {
+                    "id": "CUS05-S8.9",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Insertar pago RECHAZADO y evento PAGO_RECHAZADO",
+                    "objetos_bd": [
+                      "pagos",
+                      "matricula_eventos"
+                    ]
+                  },
+                  {
+                    "id": "CUS05-S8.10",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Pago no valido, permite intentar de nuevo"
+                  }
+                ]
+              },
+              {
+                "condicion": "Error de pasarela",
+                "pasos": [
+                  {
+                    "id": "CUS05-S8.11",
+                    "tipo": "respuesta",
+                    "desde": "STRIPE",
+                    "hacia": "SISTEMA",
+                    "mensaje": "Error"
+                  },
+                  {
+                    "id": "CUS05-S8.12",
+                    "tipo": "mensaje",
+                    "desde": "SISTEMA",
+                    "hacia": "BD",
+                    "mensaje": "Insertar pago ERROR y registrar error del sistema",
+                    "objetos_bd": [
+                      "pagos",
+                      "matricula_eventos",
+                      "errores_sistema"
+                    ]
+                  },
+                  {
+                    "id": "CUS05-S8.13",
+                    "tipo": "respuesta",
+                    "desde": "SISTEMA",
+                    "hacia": "UI_ESTUDIANTE",
+                    "mensaje": "Ha sucedido un error, intentalo de nuevo"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "trazabilidad_base_datos": [
+      {
+        "caso_uso": "CUS01",
+        "objetivo": "Mostrar programas tecnicos",
+        "lecturas": [
+          "programas_tecnicos",
+          "ciclos_academicos",
+          "cursos",
+          "ciclo_cursos",
+          "vw_programas_ciclos_cursos"
+        ],
+        "escrituras": []
+      },
+      {
+        "caso_uso": "CUS02",
+        "objetivo": "Consultar cursos disponibles por ciclo",
+        "lecturas": [
+          "matricula_cursos",
+          "curso_prerrequisitos",
+          "salones",
+          "secciones_ciclo",
+          "horarios_seccion",
+          "vw_cursos_aprobados_estudiante",
+          "vw_dependencias_cursos",
+          "vw_vacantes_por_seccion",
+          "vw_horarios_disponibles"
+        ],
+        "escrituras": []
+      },
+      {
+        "caso_uso": "CUS02-3",
+        "objetivo": "Registrar encuesta de interes por cursos",
+        "lecturas": [
+          "ciclo_cursos",
+          "cursos"
+        ],
+        "escrituras": [
+          "encuestas_interes",
+          "encuesta_interes_cursos"
+        ]
+      },
+      {
+        "caso_uso": "CUS03",
+        "objetivo": "Confirmar matricula como reserva",
+        "lecturas": [
+          "estudiantes",
+          "secciones_ciclo"
+        ],
+        "escrituras": [
+          "matriculas",
+          "matricula_eventos",
+          "notificaciones_estudiante",
+          "errores_sistema"
+        ]
+      },
+      {
+        "caso_uso": "CUS04",
+        "objetivo": "Ver matriculas desde administracion",
+        "lecturas": [
+          "vw_historial_reservas",
+          "vw_historial_matriculas"
+        ],
+        "escrituras": []
+      },
+      {
+        "caso_uso": "CUS05",
+        "objetivo": "Realizar pago de matricula",
+        "lecturas": [
+          "matriculas",
+          "estudiantes",
+          "vw_pagos_matricula"
+        ],
+        "escrituras": [
+          "pagos",
+          "matriculas",
+          "matricula_eventos",
+          "errores_sistema"
+        ],
+        "sistema_externo": "Stripe"
+      }
+    ]
+  }
+}

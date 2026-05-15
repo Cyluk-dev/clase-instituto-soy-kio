@@ -1,0 +1,167 @@
+{
+  "diagrama_actividad": {
+    "codigo": "CUS03",
+    "nombre": "Confirmar matricula",
+    "carriles": [
+      {
+        "id": "LANE-PARTITION3",
+        "nombre": "Partition3"
+      },
+      {
+        "id": "LANE-PARTITION4",
+        "nombre": "Partition4"
+      }
+    ],
+    "nodos": [
+      {
+        "id": "START",
+        "tipo": "InitialNode",
+        "carril": "LANE-PARTITION4"
+      },
+      {
+        "id": "ACT-01",
+        "tipo": "Action",
+        "nombre": "selecciona un cicl oqeu desea",
+        "carril": "LANE-PARTITION4"
+      },
+      {
+        "id": "REF-CUS03-1",
+        "tipo": "CallBehaviorAction",
+        "nombre": "CUS03-1",
+        "carril": "LANE-PARTITION3"
+      },
+      {
+        "id": "DECISION-01",
+        "tipo": "DecisionNode",
+        "pregunta": "Matricula registrada correctamente?",
+        "carril": "LANE-PARTITION3"
+      },
+      {
+        "id": "REF-CUS03-2",
+        "tipo": "CallBehaviorAction",
+        "nombre": "CUS03-2",
+        "carril": "LANE-PARTITION3"
+      },
+      {
+        "id": "ACT-02",
+        "tipo": "Action",
+        "nombre": "Alerta: \"Lo siento ha susedido un error intentelo denuevo mas tarde\"",
+        "carril": "LANE-PARTITION3"
+      },
+      {
+        "id": "DECISION-02",
+        "tipo": "DecisionNode",
+        "pregunta": "Hisotrial registrado correctamente?",
+        "carril": "LANE-PARTITION3"
+      },
+      {
+        "id": "REF-CUS03-3",
+        "tipo": "CallBehaviorAction",
+        "nombre": "CUS03-3",
+        "carril": "LANE-PARTITION3"
+      },
+      {
+        "id": "DECISION-03",
+        "tipo": "DecisionNode",
+        "pregunta": "EL estudiatne quiere que le avisemos sobre su matricula?",
+        "carril": "LANE-PARTITION3"
+      },
+      {
+        "id": "ACT-03",
+        "tipo": "Action",
+        "nombre": "Enviar alerta de su matricula al estudiante",
+        "carril": "LANE-PARTITION3"
+      },
+      {
+        "id": "END-01",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-PARTITION3"
+      },
+      {
+        "id": "END-02",
+        "tipo": "ActivityFinalNode",
+        "carril": "LANE-PARTITION3"
+      }
+    ],
+    "transiciones": [
+      {
+        "origen": "START",
+        "destino": "ACT-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-01",
+        "destino": "REF-CUS03-1",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "REF-CUS03-1",
+        "destino": "DECISION-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "REF-CUS03-2",
+        "guardia": "[SI]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-01",
+        "destino": "ACT-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "REF-CUS03-2",
+        "destino": "DECISION-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "REF-CUS03-3",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-02",
+        "destino": "ACT-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "REF-CUS03-3",
+        "destino": "DECISION-03",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-03",
+        "destino": "ACT-03",
+        "guardia": "[SI]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "DECISION-03",
+        "destino": "END-01",
+        "guardia": "[NO]",
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-02",
+        "destino": "END-01",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      },
+      {
+        "origen": "ACT-03",
+        "destino": "END-02",
+        "guardia": null,
+        "tipo_flujo": "ControlFlow"
+      }
+    ]
+  }
+}
