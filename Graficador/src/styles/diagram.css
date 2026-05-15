@@ -1,0 +1,165 @@
+.diagram-scale {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: top left;
+  will-change: transform;
+}
+
+.sequence-svg {
+  display: block;
+  transform-origin: top left;
+  overflow: visible;
+  filter: drop-shadow(0 24px 55px rgba(29, 91, 115, 0.12));
+}
+
+.svg-bg {
+  fill: rgba(255, 255, 255, 0.94);
+  stroke: #d5e9f0;
+}
+
+.header-band {
+  fill: #f6fcff;
+  stroke: #d5e9f0;
+}
+
+.lifeline {
+  stroke: #1c3443;
+  stroke-width: 1.35;
+  stroke-dasharray: 7 5;
+}
+
+.participant-name {
+  fill: #102a3a;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.participant-type {
+  fill: #607684;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.actor-icon circle,
+.actor-icon line {
+  fill: #7bd0ef;
+  stroke: #102a3a;
+  stroke-width: 1.5;
+}
+
+.object-icon circle,
+.object-icon ellipse,
+.object-icon path {
+  fill: #7bd0ef;
+  stroke: #102a3a;
+  stroke-width: 1.45;
+}
+
+.database-icon path,
+.database-icon ellipse {
+  fill: #c8effb;
+}
+
+.control-mark,
+.boundary-mark,
+.external-ring {
+  fill: none;
+  stroke: #102a3a;
+  stroke-width: 1.45;
+}
+
+.activation {
+  fill: #78cef0;
+  stroke: #0c3345;
+  stroke-width: 1.2;
+  filter: url(#soft-shadow);
+}
+
+.message-line {
+  stroke: #1b3443;
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.is-response .message-line {
+  stroke: #2695c7;
+  stroke-dasharray: 8 5;
+}
+
+.message-label text {
+  fill: #102a3a;
+  paint-order: stroke;
+  stroke: #ffffff;
+  stroke-width: 5px;
+  stroke-linejoin: round;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.db-note rect {
+  fill: #fff7dc;
+  stroke: #d8b766;
+}
+
+.db-note text {
+  fill: #6a5416;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.group-box {
+  cursor: pointer;
+}
+
+.group-box:focus {
+  outline: none;
+}
+
+.group-box rect {
+  fill: rgba(234, 248, 255, 0.7);
+  stroke: #6fc9e8;
+  stroke-width: 1.5;
+  stroke-dasharray: 10 6;
+  transition:
+    fill 0.18s ease,
+    stroke 0.18s ease,
+    stroke-width 0.18s ease;
+}
+
+.group-box:hover rect,
+.group-box:focus rect,
+.group-box.is-selected rect {
+  fill: rgba(203, 242, 255, 0.86);
+  stroke: #2695c7;
+  stroke-width: 2.4;
+}
+
+.group-box path,
+.group-box line {
+  stroke: #6fc9e8;
+  stroke-width: 1.2;
+  stroke-dasharray: 8 5;
+}
+
+.group-box > text {
+  fill: #17617f;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.group-box .branch-label-bg {
+  fill: #d6f1fb;
+  stroke: #8bd2e9;
+  stroke-dasharray: none;
+}
+
+.branch-label {
+  fill: #134b63;
+  font-size: 11px;
+  font-weight: 900;
+  pointer-events: none;
+}
