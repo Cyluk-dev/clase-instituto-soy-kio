@@ -105,7 +105,13 @@ select {
 
 select:focus,
 input:focus-visible,
+.diagram-kind-tabs button:focus-visible,
+.floating-action-button:focus-visible,
 .floating-json-button:focus-visible,
+.floating-load-menu button:focus-visible,
+.class-chip-button:focus-visible,
+.json-writer-primary:focus-visible,
+.json-writer-secondary:focus-visible,
 .sidebar-toggle:focus-visible {
   outline: 3px solid rgba(77, 190, 229, 0.26);
   outline-offset: 2px;

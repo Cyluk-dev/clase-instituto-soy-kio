@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "sync:data": "cp ../DiagramaDeSecuencia/diagrama_secuencia.json public/diagrama_secuencia.json",
+    "sync:data": "cp ../DiagramaDeSecuencia/diagrama_secuencia.json public/diagrama_secuencia.json && cp ../DIagramaDeClases/diagramadeclases.json public/diagramadeclases.json",
     "dev": "npm run sync:data && vite",
     "build": "npm run sync:data && tsc -b && vite build",
     "lint": "eslint .",

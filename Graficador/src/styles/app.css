@@ -13,6 +13,51 @@
   inset: 0;
 }
 
+.diagram-kind-tabs {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  z-index: 34;
+  display: flex;
+  gap: 6px;
+  transform: translateX(-50%);
+  padding: 7px;
+  border: 1px solid rgba(142, 209, 230, 0.72);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.84);
+  box-shadow: 0 18px 38px rgba(29, 91, 115, 0.1);
+  backdrop-filter: blur(14px);
+}
+
+.diagram-kind-tabs button {
+  min-height: 34px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #486a7d;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.diagram-kind-tabs button:hover {
+  color: #15536d;
+  background: #eaf8ff;
+}
+
+.diagram-kind-tabs button.is-active {
+  border-color: rgba(92, 190, 224, 0.88);
+  background: linear-gradient(135deg, #1d9fd1, #43c7ee);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(16, 139, 185, 0.2);
+}
+
+.diagram-kind-tabs button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
 .canvas-shell {
   position: fixed;
   inset: 0;
@@ -40,6 +85,10 @@
 }
 
 .board-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.board-viewport.is-moving-class {
   cursor: grabbing;
 }
 
@@ -133,30 +182,211 @@
   clip: rect(0, 0, 0, 0);
 }
 
-.floating-json-button {
+.floating-actions {
   position: fixed;
   right: 24px;
   bottom: 24px;
   z-index: 30;
+  display: grid;
+  justify-items: end;
+  gap: 10px;
+}
+
+.floating-action-button,
+.floating-json-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
+  width: fit-content;
+  max-width: calc(100vw - 48px);
   min-height: 48px;
   padding: 0 18px;
-  border: 1px solid rgba(92, 190, 224, 0.88);
   border-radius: 999px;
-  background: linear-gradient(135deg, #1d9fd1, #43c7ee);
-  color: #ffffff;
   font-size: 14px;
   font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
+}
+
+.floating-action-button {
+  border: 1px solid rgba(151, 200, 181, 0.95);
+  background: rgba(255, 255, 255, 0.92);
+  color: #1c574c;
+  box-shadow: 0 16px 34px rgba(30, 91, 100, 0.14);
+  backdrop-filter: blur(14px);
+}
+
+.floating-action-button:hover {
+  transform: translateY(-1px);
+  border-color: #4ebd9d;
+  background: #f3fffb;
+  box-shadow: 0 20px 40px rgba(30, 91, 100, 0.18);
+}
+
+.floating-action-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+  transform: none;
+  box-shadow: 0 10px 24px rgba(30, 91, 100, 0.08);
+}
+
+.floating-json-button {
+  border: 1px solid rgba(92, 190, 224, 0.88);
+  background: linear-gradient(135deg, #1d9fd1, #43c7ee);
+  color: #ffffff;
   box-shadow: 0 18px 40px rgba(16, 139, 185, 0.28);
 }
 
 .floating-json-button:hover {
   transform: translateY(-1px);
   box-shadow: 0 22px 46px rgba(16, 139, 185, 0.34);
+}
+
+.floating-load-control {
+  position: relative;
+  display: grid;
+  justify-items: end;
+}
+
+.floating-load-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  display: grid;
+  gap: 7px;
+  width: min(310px, calc(100vw - 48px));
+  padding: 9px;
+  border: 1px solid rgba(142, 209, 230, 0.76);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 22px 46px rgba(29, 91, 115, 0.18);
+  backdrop-filter: blur(16px);
+}
+
+.floating-load-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #c8dde5;
+  border-radius: 10px;
+  background: #f8fdff;
+  color: #17394a;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.floating-load-menu button:hover {
+  border-color: #70c9e8;
+  background: #eaf8ff;
+  color: #15536d;
+}
+
+.json-writer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(8, 29, 40, 0.34);
+  backdrop-filter: blur(10px);
+}
+
+.json-writer-window {
+  display: grid;
+  grid-template-rows: auto minmax(260px, 1fr) auto;
+  width: min(920px, 100%);
+  height: min(720px, calc(100vh - 48px));
+  min-height: 420px;
+  overflow: hidden;
+  border: 1px solid rgba(142, 209, 230, 0.82);
+  border-radius: 18px;
+  background: #f8fdff;
+  box-shadow: 0 30px 80px rgba(8, 44, 59, 0.26);
+}
+
+.json-writer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #d5e9f0;
+  background: #ffffff;
+}
+
+.json-writer-header h2 {
+  margin: 0;
+  color: #102a3a;
+  font-size: 18px;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.json-writer-textarea {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 18px 20px;
+  border: 0;
+  resize: none;
+  background: #fbfeff;
+  color: #102a3a;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  outline: none;
+  tab-size: 2;
+}
+
+.json-writer-textarea::placeholder {
+  color: #7b919d;
+}
+
+.json-writer-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 16px;
+  border-top: 1px solid #d5e9f0;
+  background: #ffffff;
+}
+
+.json-writer-primary,
+.json-writer-secondary {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.json-writer-primary {
+  border: 1px solid rgba(92, 190, 224, 0.88);
+  background: linear-gradient(135deg, #1d9fd1, #43c7ee);
+  color: #ffffff;
+  box-shadow: 0 14px 30px rgba(16, 139, 185, 0.22);
+}
+
+.json-writer-secondary {
+  border: 1px solid #c8dde5;
+  background: #f8fdff;
+  color: #31576a;
+}
+
+.json-writer-primary:hover,
+.json-writer-secondary:hover {
+  transform: translateY(-1px);
 }
 
 .empty-state {
@@ -181,12 +411,54 @@
     bottom: 86px;
   }
 
+  .diagram-kind-tabs {
+    top: 76px;
+    max-width: calc(100vw - 24px);
+  }
+
+  .diagram-kind-tabs button {
+    min-height: 32px;
+    padding: 0 12px;
+    font-size: 12px;
+  }
+
   .board-hint {
     display: none;
   }
 
-  .floating-json-button {
+  .floating-actions {
     right: 14px;
     bottom: 14px;
+  }
+
+  .floating-action-button,
+  .floating-json-button {
+    max-width: calc(100vw - 28px);
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  .floating-load-menu {
+    width: min(310px, calc(100vw - 28px));
+  }
+
+  .json-writer-backdrop {
+    padding: 12px;
+  }
+
+  .json-writer-window {
+    height: calc(100vh - 24px);
+    min-height: 0;
+  }
+
+  .json-writer-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .json-writer-primary,
+  .json-writer-secondary {
+    width: 100%;
   }
 }

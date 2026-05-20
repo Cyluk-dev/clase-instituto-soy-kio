@@ -1,0 +1,2547 @@
+{
+  "diagrama_clases": {
+    "nombre": "SoyKio ClassDiagram",
+    "descripcion": "Representacion JSON del diagrama de clases del sistema SoyKio, alineada con los casos de uso CUS01-CUS05, diagramas de actividad y base de datos.",
+    "version": "1.0",
+    "tipo": "UML Class Diagram",
+    "fuentes_consultadas": [
+      "CasosDeUso.json",
+      "ActivityDiagrams/CUS01.json",
+      "ActivityDiagrams/CUS01-1.json",
+      "ActivityDiagrams/CUS02.json",
+      "ActivityDiagrams/CUS02-1.json",
+      "ActivityDiagrams/CUS02-1-1.json",
+      "ActivityDiagrams/CUS02-1-2.json",
+      "ActivityDiagrams/CUS02-2.json",
+      "ActivityDiagrams/CUS02-3.json",
+      "ActivityDiagrams/CUS03.json",
+      "ActivityDiagrams/CUS03-1.json",
+      "ActivityDiagrams/CUS03-2.json",
+      "ActivityDiagrams/CUS03-3.json",
+      "ActivityDiagrams/CUS04.json",
+      "ActivityDiagrams/CUS05.json",
+      "ActivityDiagrams/CUS05-1.json",
+      "DataBase/01_schema.sql",
+      "DataBase/02_views.sql"
+    ],
+    "convenciones": {
+      "visibilidad": {
+        "+": "public",
+        "-": "private",
+        "#": "protected"
+      },
+      "tipos_relacion": [
+        "herencia",
+        "composicion",
+        "agregacion",
+        "asociacion",
+        "dependencia",
+        "realizacion"
+      ],
+      "multiplicidad": "Se usa notacion UML: 1, 0..1, 0..*, 1..*",
+      "atributos": "Los atributos principales provienen del esquema SQL; los metodos provienen de los casos de uso y diagramas de actividad."
+    },
+    "actores_referenciados": [
+      {
+        "id": "ACT-01",
+        "nombre": "Estudiante",
+        "tipo": "Principal"
+      },
+      {
+        "id": "ACT-02",
+        "nombre": "Area Administrativa",
+        "tipo": "Secundario"
+      },
+      {
+        "id": "ACT-03",
+        "nombre": "Pasarela de pagos Stripe",
+        "tipo": "Secundario"
+      }
+    ],
+    "paquetes": [
+      {
+        "id": "PKG-USUARIOS",
+        "nombre": "Usuarios y actores",
+        "clases": [
+          "Usuario",
+          "Estudiante",
+          "Administrativo"
+        ]
+      },
+      {
+        "id": "PKG-SERVICIOS",
+        "nombre": "Servicios de aplicacion",
+        "clases": [
+          "SistemaSoyKio",
+          "CatalogoAcademicoService",
+          "PrerrequisitoService",
+          "DisponibilidadService",
+          "MatriculaService",
+          "PagoService",
+          "NotificacionService",
+          "EncuestaInteresService",
+          "ReporteMatriculaService",
+          "ErrorService"
+        ]
+      },
+      {
+        "id": "PKG-OFERTA",
+        "nombre": "Oferta academica",
+        "clases": [
+          "ProgramaTecnico",
+          "CicloAcademico",
+          "Curso",
+          "CicloCurso",
+          "CursoPrerrequisito",
+          "PeriodoAcademico",
+          "Salon",
+          "SeccionCiclo",
+          "HorarioSeccion"
+        ]
+      },
+      {
+        "id": "PKG-MATRICULA",
+        "nombre": "Matricula e historial",
+        "clases": [
+          "Matricula",
+          "MatriculaCurso",
+          "MatriculaEvento"
+        ]
+      },
+      {
+        "id": "PKG-PAGOS-AVISOS",
+        "nombre": "Pagos, avisos y encuestas",
+        "clases": [
+          "Pago",
+          "StripeGateway",
+          "NotificacionEstudiante",
+          "EncuestaInteres",
+          "EncuestaInteresCurso"
+        ]
+      },
+      {
+        "id": "PKG-SOPORTE",
+        "nombre": "Soporte y errores",
+        "clases": [
+          "ErrorSistema"
+        ]
+      }
+    ],
+    "enumeraciones": [
+      {
+        "id": "ENUM-EstadoSeccion",
+        "nombre": "EstadoSeccion",
+        "valores": [
+          "ABIERTA",
+          "CERRADA"
+        ],
+        "origen": "secciones_ciclo.estado"
+      },
+      {
+        "id": "ENUM-DiaSemana",
+        "nombre": "DiaSemana",
+        "valores": [
+          "LUNES",
+          "MARTES",
+          "MIERCOLES",
+          "JUEVES",
+          "VIERNES",
+          "SABADO",
+          "DOMINGO"
+        ],
+        "origen": "horarios_seccion.dia_semana"
+      },
+      {
+        "id": "ENUM-EstadoMatricula",
+        "nombre": "EstadoMatricula",
+        "valores": [
+          "RESERVADA",
+          "MATRICULADA",
+          "ANULADA"
+        ],
+        "origen": "matriculas.estado"
+      },
+      {
+        "id": "ENUM-OrigenRegistro",
+        "nombre": "OrigenRegistro",
+        "valores": [
+          "CUS03",
+          "CUS05"
+        ],
+        "origen": "matriculas.origen_registro"
+      },
+      {
+        "id": "ENUM-EstadoCursoMatricula",
+        "nombre": "EstadoCursoMatricula",
+        "valores": [
+          "EN_CURSO",
+          "APROBADO",
+          "DESAPROBADO",
+          "RETIRADO"
+        ],
+        "origen": "matricula_cursos.estado_curso"
+      },
+      {
+        "id": "ENUM-TipoEventoMatricula",
+        "nombre": "TipoEventoMatricula",
+        "valores": [
+          "RESERVA_REGISTRADA",
+          "MATRICULA_CONFIRMADA",
+          "PAGO_VALIDADO",
+          "PAGO_RECHAZADO",
+          "AVISO_SOLICITADO",
+          "AVISO_ENVIADO",
+          "ERROR_REGISTRADO"
+        ],
+        "origen": "matricula_eventos.tipo_evento"
+      },
+      {
+        "id": "ENUM-PasarelaPago",
+        "nombre": "PasarelaPago",
+        "valores": [
+          "STRIPE"
+        ],
+        "origen": "pagos.pasarela"
+      },
+      {
+        "id": "ENUM-EstadoPago",
+        "nombre": "EstadoPago",
+        "valores": [
+          "PENDIENTE",
+          "VALIDADO",
+          "RECHAZADO",
+          "ERROR"
+        ],
+        "origen": "pagos.estado"
+      },
+      {
+        "id": "ENUM-CanalNotificacion",
+        "nombre": "CanalNotificacion",
+        "valores": [
+          "EMAIL",
+          "SMS",
+          "SISTEMA"
+        ],
+        "origen": "notificaciones_estudiante.canal"
+      },
+      {
+        "id": "ENUM-EstadoNotificacion",
+        "nombre": "EstadoNotificacion",
+        "valores": [
+          "PENDIENTE",
+          "ENVIADA",
+          "FALLIDA"
+        ],
+        "origen": "notificaciones_estudiante.estado"
+      }
+    ],
+    "clases": [
+      {
+        "id": "CLS-USUARIO",
+        "nombre": "Usuario",
+        "tipo": "abstracta",
+        "estereotipo": "<<abstract>>",
+        "paquete": "PKG-USUARIOS",
+        "responsabilidad": "Concentra datos comunes de las personas que interactuan con SoyKio.",
+        "persistencia": null,
+        "atributos": [
+          {
+            "visibilidad": "#",
+            "nombre": "dni",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "#",
+            "nombre": "nombres",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "#",
+            "nombre": "apellidos",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "#",
+            "nombre": "correo",
+            "tipo": "String"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerNombreCompleto",
+            "retorno": "String",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS01",
+          "CUS02",
+          "CUS03",
+          "CUS04",
+          "CUS05"
+        ]
+      },
+      {
+        "id": "CLS-ESTUDIANTE",
+        "nombre": "Estudiante",
+        "tipo": "entidad",
+        "paquete": "PKG-USUARIOS",
+        "responsabilidad": "Actor principal que consulta programas, selecciona ciclos, confirma matricula y realiza pagos.",
+        "persistencia": {
+          "tabla": "estudiantes",
+          "clave_primaria": "estudiante_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "estudianteId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "telefono",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaRegistro",
+            "tipo": "DateTime"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "seleccionarPrograma",
+            "retorno": "void",
+            "parametros": [
+              "programa: ProgramaTecnico"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "elegirSeccion",
+            "retorno": "void",
+            "parametros": [
+              "seccion: SeccionCiclo"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "solicitarAvisoMatricula",
+            "retorno": "void",
+            "parametros": [
+              "matricula: Matricula"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "responderEncuestaInteres",
+            "retorno": "EncuestaInteres",
+            "parametros": [
+              "ciclo: CicloAcademico",
+              "cursos: List<Curso>",
+              "comentario: String"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS01",
+          "CUS02",
+          "CUS02-3",
+          "CUS03",
+          "CUS03-3",
+          "CUS05"
+        ]
+      },
+      {
+        "id": "CLS-ADMINISTRATIVO",
+        "nombre": "Administrativo",
+        "tipo": "entidad",
+        "paquete": "PKG-USUARIOS",
+        "responsabilidad": "Usuario interno que consulta historiales de reservas y matriculas.",
+        "persistencia": {
+          "tabla": "administrativos",
+          "clave_primaria": "administrativo_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "administrativoId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "activo",
+            "tipo": "Boolean"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "verMatriculas",
+            "retorno": "ReporteMatriculas",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS04"
+        ]
+      },
+      {
+        "id": "CLS-SISTEMA-SOYKIO",
+        "nombre": "SistemaSoyKio",
+        "tipo": "fachada",
+        "estereotipo": "<<control>>",
+        "paquete": "PKG-SERVICIOS",
+        "responsabilidad": "Punto de entrada de los casos de uso del sistema.",
+        "persistencia": null,
+        "atributos": [],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "mostrarProgramasTecnicos",
+            "retorno": "List<ProgramaTecnico>",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "consultarCursosDisponiblesPorCiclo",
+            "retorno": "OfertaDisponible",
+            "parametros": [
+              "estudiante: Estudiante",
+              "programa: ProgramaTecnico"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "confirmarMatricula",
+            "retorno": "Matricula",
+            "parametros": [
+              "estudiante: Estudiante",
+              "seccion: SeccionCiclo"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "verMatricula",
+            "retorno": "ReporteMatriculas",
+            "parametros": [
+              "administrativo: Administrativo"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "realizarPago",
+            "retorno": "Pago",
+            "parametros": [
+              "matricula: Matricula"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS01",
+          "CUS02",
+          "CUS03",
+          "CUS04",
+          "CUS05"
+        ]
+      },
+      {
+        "id": "CLS-CATALOGO-SERVICE",
+        "nombre": "CatalogoAcademicoService",
+        "tipo": "servicio",
+        "estereotipo": "<<control>>",
+        "paquete": "PKG-SERVICIOS",
+        "responsabilidad": "Consulta y organiza programas tecnicos, ciclos y cursos.",
+        "persistencia": {
+          "vistas": [
+            "vw_programas_ciclos_cursos"
+          ]
+        },
+        "atributos": [],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerProgramasActivos",
+            "retorno": "List<ProgramaTecnico>",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "organizarProgramasPorCiclos",
+            "retorno": "List<ProgramaTecnico>",
+            "parametros": [
+              "programas: List<ProgramaTecnico>"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerCursosDeCiclo",
+            "retorno": "List<Curso>",
+            "parametros": [
+              "ciclo: CicloAcademico"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS01",
+          "CUS01-1",
+          "CUS02"
+        ]
+      },
+      {
+        "id": "CLS-PRERREQUISITO-SERVICE",
+        "nombre": "PrerrequisitoService",
+        "tipo": "servicio",
+        "estereotipo": "<<control>>",
+        "paquete": "PKG-SERVICIOS",
+        "responsabilidad": "Valida avance academico, notas aprobatorias y dependencias entre cursos.",
+        "persistencia": {
+          "vistas": [
+            "vw_historial_academico_estudiante",
+            "vw_cursos_aprobados_estudiante",
+            "vw_dependencias_cursos"
+          ]
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "notaMinimaAprobatoria",
+            "tipo": "Decimal",
+            "valor": "13.00"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "verificarPrerrequisitos",
+            "retorno": "ResultadoPrerrequisitos",
+            "parametros": [
+              "estudiante: Estudiante",
+              "cicloDestino: CicloAcademico"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "consultarCursosPreviosAprobados",
+            "retorno": "List<Curso>",
+            "parametros": [
+              "estudiante: Estudiante"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "consultarDependenciasDeCursos",
+            "retorno": "List<CursoPrerrequisito>",
+            "parametros": [
+              "cursos: List<Curso>"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerCursosFaltantes",
+            "retorno": "List<Curso>",
+            "parametros": [
+              "estudiante: Estudiante",
+              "cicloDestino: CicloAcademico"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS02-1",
+          "CUS02-1-1",
+          "CUS02-1-2"
+        ]
+      },
+      {
+        "id": "CLS-DISPONIBILIDAD-SERVICE",
+        "nombre": "DisponibilidadService",
+        "tipo": "servicio",
+        "estereotipo": "<<control>>",
+        "paquete": "PKG-SERVICIOS",
+        "responsabilidad": "Calcula vacantes y horarios disponibles para las secciones de ciclo.",
+        "persistencia": {
+          "vistas": [
+            "vw_vacantes_por_seccion",
+            "vw_horarios_disponibles"
+          ]
+        },
+        "atributos": [],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "validarDisponibilidadDeVacantes",
+            "retorno": "Boolean",
+            "parametros": [
+              "ciclo: CicloAcademico"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "calcularVacantesDisponibles",
+            "retorno": "Integer",
+            "parametros": [
+              "seccion: SeccionCiclo"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerHorariosDisponibles",
+            "retorno": "List<HorarioSeccion>",
+            "parametros": [
+              "seccion: SeccionCiclo"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "descartarSeccionesSinCupo",
+            "retorno": "List<SeccionCiclo>",
+            "parametros": [
+              "secciones: List<SeccionCiclo>"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS02",
+          "CUS02-2"
+        ]
+      },
+      {
+        "id": "CLS-MATRICULA-SERVICE",
+        "nombre": "MatriculaService",
+        "tipo": "servicio",
+        "estereotipo": "<<control>>",
+        "paquete": "PKG-SERVICIOS",
+        "responsabilidad": "Registra reservas, confirma matriculas y crea eventos historicos.",
+        "persistencia": {
+          "tablas": [
+            "matriculas",
+            "matricula_cursos",
+            "matricula_eventos"
+          ]
+        },
+        "atributos": [],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "registrarMatricula",
+            "retorno": "Matricula",
+            "parametros": [
+              "estudiante: Estudiante",
+              "seccion: SeccionCiclo",
+              "origen: OrigenRegistro"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "reservarVacante",
+            "retorno": "Matricula",
+            "parametros": [
+              "estudiante: Estudiante",
+              "seccion: SeccionCiclo"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "confirmarMatriculaPagada",
+            "retorno": "Matricula",
+            "parametros": [
+              "matricula: Matricula",
+              "pago: Pago"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "registrarEvento",
+            "retorno": "MatriculaEvento",
+            "parametros": [
+              "matricula: Matricula",
+              "tipo: TipoEventoMatricula",
+              "detalle: String"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS03",
+          "CUS03-1",
+          "CUS03-2",
+          "CUS05"
+        ]
+      },
+      {
+        "id": "CLS-PAGO-SERVICE",
+        "nombre": "PagoService",
+        "tipo": "servicio",
+        "estereotipo": "<<control>>",
+        "paquete": "PKG-SERVICIOS",
+        "responsabilidad": "Genera monto de pago, envia datos a Stripe y registra el resultado.",
+        "persistencia": {
+          "tablas": [
+            "pagos",
+            "matriculas",
+            "matricula_eventos"
+          ],
+          "vistas": [
+            "vw_pagos_matricula"
+          ]
+        },
+        "atributos": [],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "generarMontoAPagar",
+            "retorno": "Decimal",
+            "parametros": [
+              "matricula: Matricula"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "iniciarPagoStripe",
+            "retorno": "Pago",
+            "parametros": [
+              "matricula: Matricula"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "registrarResultadoPago",
+            "retorno": "Pago",
+            "parametros": [
+              "matricula: Matricula",
+              "resultado: ResultadoPagoStripe"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS05",
+          "CUS05-1"
+        ]
+      },
+      {
+        "id": "CLS-NOTIFICACION-SERVICE",
+        "nombre": "NotificacionService",
+        "tipo": "servicio",
+        "estereotipo": "<<control>>",
+        "paquete": "PKG-SERVICIOS",
+        "responsabilidad": "Registra y envia avisos de matricula solicitados por el estudiante.",
+        "persistencia": {
+          "tablas": [
+            "notificaciones_estudiante",
+            "matricula_eventos"
+          ]
+        },
+        "atributos": [],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "registrarSolicitudAviso",
+            "retorno": "NotificacionEstudiante",
+            "parametros": [
+              "matricula: Matricula",
+              "canal: CanalNotificacion"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "enviarAvisoMatricula",
+            "retorno": "Boolean",
+            "parametros": [
+              "notificacion: NotificacionEstudiante"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS03",
+          "CUS03-3"
+        ]
+      },
+      {
+        "id": "CLS-ENCUESTA-SERVICE",
+        "nombre": "EncuestaInteresService",
+        "tipo": "servicio",
+        "estereotipo": "<<control>>",
+        "paquete": "PKG-SERVICIOS",
+        "responsabilidad": "Guarda respuestas opcionales sobre cursos favoritos del estudiante.",
+        "persistencia": {
+          "tablas": [
+            "encuestas_interes",
+            "encuesta_interes_cursos"
+          ]
+        },
+        "atributos": [],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerCursosDelSiguienteCiclo",
+            "retorno": "List<Curso>",
+            "parametros": [
+              "cicloActual: CicloAcademico"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "guardarEncuesta",
+            "retorno": "EncuestaInteres",
+            "parametros": [
+              "estudiante: Estudiante",
+              "ciclo: CicloAcademico",
+              "cursos: List<Curso>",
+              "comentario: String"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS02-3"
+        ]
+      },
+      {
+        "id": "CLS-REPORTE-MATRICULA-SERVICE",
+        "nombre": "ReporteMatriculaService",
+        "tipo": "servicio",
+        "estereotipo": "<<control>>",
+        "paquete": "PKG-SERVICIOS",
+        "responsabilidad": "Entrega al area administrativa los historiales de reservas y matriculas.",
+        "persistencia": {
+          "vistas": [
+            "vw_historial_reservas",
+            "vw_historial_matriculas"
+          ]
+        },
+        "atributos": [],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerHistorialReservas",
+            "retorno": "List<MatriculaEvento>",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerHistorialMatriculas",
+            "retorno": "List<MatriculaEvento>",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "verMatriculas",
+            "retorno": "ReporteMatriculas",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS04"
+        ]
+      },
+      {
+        "id": "CLS-ERROR-SERVICE",
+        "nombre": "ErrorService",
+        "tipo": "servicio",
+        "estereotipo": "<<control>>",
+        "paquete": "PKG-SERVICIOS",
+        "responsabilidad": "Registra errores tecnicos y genera tickets de soporte para el usuario.",
+        "persistencia": {
+          "tabla": "errores_sistema"
+        },
+        "atributos": [],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "registrarError",
+            "retorno": "ErrorSistema",
+            "parametros": [
+              "casoUsoCodigo: String",
+              "matricula: Matricula",
+              "mensajeUsuario: String",
+              "detalleTecnico: String"
+            ]
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "generarTicketCodigo",
+            "retorno": "String",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS03-2",
+          "CUS05-1"
+        ]
+      },
+      {
+        "id": "CLS-PROGRAMA-TECNICO",
+        "nombre": "ProgramaTecnico",
+        "tipo": "entidad",
+        "paquete": "PKG-OFERTA",
+        "responsabilidad": "Representa una carrera o programa tecnico ofrecido por SoyKio.",
+        "persistencia": {
+          "tabla": "programas_tecnicos",
+          "clave_primaria": "programa_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "programaId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "codigo",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "nombre",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "descripcion",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "activo",
+            "tipo": "Boolean"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "listarCiclosActivos",
+            "retorno": "List<CicloAcademico>",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "estaActivo",
+            "retorno": "Boolean",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS01",
+          "CUS01-1",
+          "CUS02"
+        ]
+      },
+      {
+        "id": "CLS-CICLO-ACADEMICO",
+        "nombre": "CicloAcademico",
+        "tipo": "entidad",
+        "paquete": "PKG-OFERTA",
+        "responsabilidad": "Agrupa cursos de un programa tecnico por numero de ciclo.",
+        "persistencia": {
+          "tabla": "ciclos_academicos",
+          "clave_primaria": "ciclo_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "cicloId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "numeroCiclo",
+            "tipo": "Integer"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "nombre",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "activo",
+            "tipo": "Boolean"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "listarCursos",
+            "retorno": "List<Curso>",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerCicloPrevio",
+            "retorno": "CicloAcademico",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerCicloSiguiente",
+            "retorno": "CicloAcademico",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS01-1",
+          "CUS02",
+          "CUS02-3"
+        ]
+      },
+      {
+        "id": "CLS-CURSO",
+        "nombre": "Curso",
+        "tipo": "entidad",
+        "paquete": "PKG-OFERTA",
+        "responsabilidad": "Materia academica que puede pertenecer a ciclos y tener prerrequisitos.",
+        "persistencia": {
+          "tabla": "cursos",
+          "clave_primaria": "curso_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "cursoId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "codigo",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "nombre",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "activo",
+            "tipo": "Boolean"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "listarPrerrequisitos",
+            "retorno": "List<Curso>",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "requiereCursoPrevio",
+            "retorno": "Boolean",
+            "parametros": [
+              "curso: Curso"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS02",
+          "CUS02-1-1",
+          "CUS02-1-2",
+          "CUS02-3"
+        ]
+      },
+      {
+        "id": "CLS-CICLO-CURSO",
+        "nombre": "CicloCurso",
+        "tipo": "entidad_asociativa",
+        "paquete": "PKG-OFERTA",
+        "responsabilidad": "Relaciona un curso con un ciclo academico y define su orden dentro del ciclo.",
+        "persistencia": {
+          "tabla": "ciclo_cursos",
+          "clave_primaria": "ciclo_curso_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "cicloCursoId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "ordenEnCiclo",
+            "tipo": "Integer"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "ordenarEnCiclo",
+            "retorno": "Integer",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS01-1",
+          "CUS02",
+          "CUS02-3"
+        ]
+      },
+      {
+        "id": "CLS-CURSO-PRERREQUISITO",
+        "nombre": "CursoPrerrequisito",
+        "tipo": "entidad_asociativa",
+        "paquete": "PKG-OFERTA",
+        "responsabilidad": "Define que un curso requiere otro curso previo distinto.",
+        "persistencia": {
+          "tabla": "curso_prerrequisitos",
+          "clave_primaria": [
+            "curso_id",
+            "curso_prerrequisito_id"
+          ]
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "cursoId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "cursoPrerrequisitoId",
+            "tipo": "Long"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "validarCursosDistintos",
+            "retorno": "Boolean",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS02-1",
+          "CUS02-1-2"
+        ]
+      },
+      {
+        "id": "CLS-PERIODO-ACADEMICO",
+        "nombre": "PeriodoAcademico",
+        "tipo": "entidad",
+        "paquete": "PKG-OFERTA",
+        "responsabilidad": "Periodo en el que se abren secciones de ciclo.",
+        "persistencia": {
+          "tabla": "periodos_academicos",
+          "clave_primaria": "periodo_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "periodoId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "codigo",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "nombre",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaInicio",
+            "tipo": "Date"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaFin",
+            "tipo": "Date"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "activo",
+            "tipo": "Boolean"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "contieneFecha",
+            "retorno": "Boolean",
+            "parametros": [
+              "fecha: Date"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "validarRangoFechas",
+            "retorno": "Boolean",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS02",
+          "CUS03",
+          "CUS04"
+        ]
+      },
+      {
+        "id": "CLS-SALON",
+        "nombre": "Salon",
+        "tipo": "entidad",
+        "paquete": "PKG-OFERTA",
+        "responsabilidad": "Espacio fisico usado para calcular vacantes de las secciones.",
+        "persistencia": {
+          "tabla": "salones",
+          "clave_primaria": "salon_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "salonId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "codigo",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "nombre",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "capacidadMaxima",
+            "tipo": "Integer"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "activo",
+            "tipo": "Boolean"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "validarCapacidad",
+            "retorno": "Boolean",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS02-2",
+          "CUS04"
+        ]
+      },
+      {
+        "id": "CLS-SECCION-CICLO",
+        "nombre": "SeccionCiclo",
+        "tipo": "entidad",
+        "paquete": "PKG-OFERTA",
+        "responsabilidad": "Oferta concreta de un ciclo en un periodo, salon y horario con monto de matricula.",
+        "persistencia": {
+          "tabla": "secciones_ciclo",
+          "clave_primaria": "seccion_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "seccionId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "codigo",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "montoMatricula",
+            "tipo": "Decimal"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "estado",
+            "tipo": "EstadoSeccion"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaCreacion",
+            "tipo": "DateTime"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "estaAbierta",
+            "retorno": "Boolean",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "calcularVacantesDisponibles",
+            "retorno": "Integer",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "reservarVacante",
+            "retorno": "Matricula",
+            "parametros": [
+              "estudiante: Estudiante"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS02",
+          "CUS02-2",
+          "CUS03",
+          "CUS05"
+        ]
+      },
+      {
+        "id": "CLS-HORARIO-SECCION",
+        "nombre": "HorarioSeccion",
+        "tipo": "entidad",
+        "paquete": "PKG-OFERTA",
+        "responsabilidad": "Bloque horario de una seccion.",
+        "persistencia": {
+          "tabla": "horarios_seccion",
+          "clave_primaria": "horario_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "horarioId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "diaSemana",
+            "tipo": "DiaSemana"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "horaInicio",
+            "tipo": "Time"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "horaFin",
+            "tipo": "Time"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "validarHoras",
+            "retorno": "Boolean",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS02",
+          "CUS02-1-2"
+        ]
+      },
+      {
+        "id": "CLS-MATRICULA",
+        "nombre": "Matricula",
+        "tipo": "entidad",
+        "paquete": "PKG-MATRICULA",
+        "responsabilidad": "Reserva o confirmacion de inscripcion de un estudiante en una seccion.",
+        "persistencia": {
+          "tabla": "matriculas",
+          "clave_primaria": "matricula_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "matriculaId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "estado",
+            "tipo": "EstadoMatricula"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "origenRegistro",
+            "tipo": "OrigenRegistro"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "quiereAviso",
+            "tipo": "Boolean"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "montoTotal",
+            "tipo": "Decimal"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaReserva",
+            "tipo": "DateTime"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaMatricula",
+            "tipo": "DateTime"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaActualizacion",
+            "tipo": "DateTime"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "reservar",
+            "retorno": "void",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "confirmar",
+            "retorno": "void",
+            "parametros": [
+              "pago: Pago"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "anular",
+            "retorno": "void",
+            "parametros": [
+              "motivo: String"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "marcarSolicitudAviso",
+            "retorno": "void",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "calcularMontoTotal",
+            "retorno": "Decimal",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS03",
+          "CUS03-1",
+          "CUS03-2",
+          "CUS03-3",
+          "CUS04",
+          "CUS05"
+        ]
+      },
+      {
+        "id": "CLS-MATRICULA-CURSO",
+        "nombre": "MatriculaCurso",
+        "tipo": "entidad_asociativa",
+        "paquete": "PKG-MATRICULA",
+        "responsabilidad": "Curso cursado por el estudiante dentro de una matricula, con estado y nota final.",
+        "persistencia": {
+          "tabla": "matricula_cursos",
+          "clave_primaria": "matricula_curso_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "matriculaCursoId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "estadoCurso",
+            "tipo": "EstadoCursoMatricula"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "notaFinal",
+            "tipo": "Decimal"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaCierre",
+            "tipo": "DateTime"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "estaAprobado",
+            "retorno": "Boolean",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "cerrarCurso",
+            "retorno": "void",
+            "parametros": [
+              "nota: Decimal"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS02-1-1",
+          "CUS02-1-2"
+        ]
+      },
+      {
+        "id": "CLS-MATRICULA-EVENTO",
+        "nombre": "MatriculaEvento",
+        "tipo": "entidad",
+        "paquete": "PKG-MATRICULA",
+        "responsabilidad": "Evento historico que permite consultar reservas, matriculas, pagos y avisos.",
+        "persistencia": {
+          "tabla": "matricula_eventos",
+          "clave_primaria": "matricula_evento_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "matriculaEventoId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "tipoEvento",
+            "tipo": "TipoEventoMatricula"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "detalle",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaEvento",
+            "tipo": "DateTime"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "esReserva",
+            "retorno": "Boolean",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "esMatriculaConfirmada",
+            "retorno": "Boolean",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS03-2",
+          "CUS04",
+          "CUS05"
+        ]
+      },
+      {
+        "id": "CLS-PAGO",
+        "nombre": "Pago",
+        "tipo": "entidad",
+        "paquete": "PKG-PAGOS-AVISOS",
+        "responsabilidad": "Intento de pago de una matricula procesado por Stripe.",
+        "persistencia": {
+          "tabla": "pagos",
+          "clave_primaria": "pago_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "pagoId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "pasarela",
+            "tipo": "PasarelaPago"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "stripePaymentIntentId",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "stripeCheckoutSessionId",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "monto",
+            "tipo": "Decimal"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "moneda",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "estado",
+            "tipo": "EstadoPago"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "mensajePasarela",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaCreacion",
+            "tipo": "DateTime"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaValidacion",
+            "tipo": "DateTime"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "marcarValidado",
+            "retorno": "void",
+            "parametros": [
+              "mensaje: String"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "marcarRechazado",
+            "retorno": "void",
+            "parametros": [
+              "mensaje: String"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "registrarError",
+            "retorno": "void",
+            "parametros": [
+              "mensaje: String"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS05",
+          "CUS05-1"
+        ]
+      },
+      {
+        "id": "CLS-STRIPE-GATEWAY",
+        "nombre": "StripeGateway",
+        "tipo": "sistema_externo",
+        "estereotipo": "<<external>>",
+        "paquete": "PKG-PAGOS-AVISOS",
+        "responsabilidad": "Adaptador de comunicacion con la pasarela externa Stripe.",
+        "persistencia": null,
+        "atributos": [],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "crearSesionPago",
+            "retorno": "ResultadoPagoStripe",
+            "parametros": [
+              "matricula: Matricula",
+              "monto: Decimal",
+              "moneda: String"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "validarPago",
+            "retorno": "ResultadoPagoStripe",
+            "parametros": [
+              "checkoutSessionId: String"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS05",
+          "CUS05-1"
+        ]
+      },
+      {
+        "id": "CLS-NOTIFICACION-ESTUDIANTE",
+        "nombre": "NotificacionEstudiante",
+        "tipo": "entidad",
+        "paquete": "PKG-PAGOS-AVISOS",
+        "responsabilidad": "Aviso de matricula dirigido al estudiante por email, SMS o sistema.",
+        "persistencia": {
+          "tabla": "notificaciones_estudiante",
+          "clave_primaria": "notificacion_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "notificacionId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "canal",
+            "tipo": "CanalNotificacion"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "asunto",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "mensaje",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "estado",
+            "tipo": "EstadoNotificacion"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaCreacion",
+            "tipo": "DateTime"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaEnvio",
+            "tipo": "DateTime"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "marcarEnviada",
+            "retorno": "void",
+            "parametros": []
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "marcarFallida",
+            "retorno": "void",
+            "parametros": [
+              "motivo: String"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS03-3"
+        ]
+      },
+      {
+        "id": "CLS-ENCUESTA-INTERES",
+        "nombre": "EncuestaInteres",
+        "tipo": "entidad",
+        "paquete": "PKG-PAGOS-AVISOS",
+        "responsabilidad": "Respuesta opcional del estudiante sobre cursos de interes del siguiente ciclo.",
+        "persistencia": {
+          "tabla": "encuestas_interes",
+          "clave_primaria": "encuesta_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "encuestaId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "comentarioGeneral",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaRespuesta",
+            "tipo": "DateTime"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "agregarCursoInteres",
+            "retorno": "void",
+            "parametros": [
+              "cicloCurso: CicloCurso"
+            ]
+          },
+          {
+            "visibilidad": "+",
+            "nombre": "registrarComentario",
+            "retorno": "void",
+            "parametros": [
+              "comentario: String"
+            ]
+          }
+        ],
+        "casos_uso": [
+          "CUS02-3"
+        ]
+      },
+      {
+        "id": "CLS-ENCUESTA-INTERES-CURSO",
+        "nombre": "EncuestaInteresCurso",
+        "tipo": "entidad_asociativa",
+        "paquete": "PKG-PAGOS-AVISOS",
+        "responsabilidad": "Relaciona una encuesta de interes con los cursos seleccionados.",
+        "persistencia": {
+          "tabla": "encuesta_interes_cursos",
+          "clave_primaria": [
+            "encuesta_id",
+            "ciclo_curso_id"
+          ]
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "encuestaId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "cicloCursoId",
+            "tipo": "Long"
+          }
+        ],
+        "metodos": [],
+        "casos_uso": [
+          "CUS02-3"
+        ]
+      },
+      {
+        "id": "CLS-ERROR-SISTEMA",
+        "nombre": "ErrorSistema",
+        "tipo": "entidad",
+        "paquete": "PKG-SOPORTE",
+        "responsabilidad": "Registro de errores presentados durante matricula, historial o pago.",
+        "persistencia": {
+          "tabla": "errores_sistema",
+          "clave_primaria": "error_id"
+        },
+        "atributos": [
+          {
+            "visibilidad": "-",
+            "nombre": "errorId",
+            "tipo": "Long"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "ticketCodigo",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "casoUsoCodigo",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "mensajeUsuario",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "detalleTecnico",
+            "tipo": "String"
+          },
+          {
+            "visibilidad": "-",
+            "nombre": "fechaRegistro",
+            "tipo": "DateTime"
+          }
+        ],
+        "metodos": [
+          {
+            "visibilidad": "+",
+            "nombre": "obtenerTicket",
+            "retorno": "String",
+            "parametros": []
+          }
+        ],
+        "casos_uso": [
+          "CUS03-2",
+          "CUS05-1"
+        ]
+      }
+    ],
+    "relaciones": [
+      {
+        "id": "REL-01",
+        "tipo": "herencia",
+        "origen": "Estudiante",
+        "destino": "Usuario",
+        "descripcion": "Estudiante especializa los datos comunes de Usuario."
+      },
+      {
+        "id": "REL-02",
+        "tipo": "herencia",
+        "origen": "Administrativo",
+        "destino": "Usuario",
+        "descripcion": "Administrativo especializa los datos comunes de Usuario."
+      },
+      {
+        "id": "REL-03",
+        "tipo": "composicion",
+        "origen": "ProgramaTecnico",
+        "destino": "CicloAcademico",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "1..*",
+        "rol_destino": "ciclos",
+        "descripcion": "Un programa tecnico se organiza en ciclos academicos."
+      },
+      {
+        "id": "REL-04",
+        "tipo": "composicion",
+        "origen": "CicloAcademico",
+        "destino": "CicloCurso",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "1..*",
+        "rol_destino": "cursosDelCiclo",
+        "descripcion": "Cada ciclo tiene cursos ordenados mediante CicloCurso."
+      },
+      {
+        "id": "REL-05",
+        "tipo": "asociacion",
+        "origen": "Curso",
+        "destino": "CicloCurso",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "aparicionesEnCiclos",
+        "descripcion": "Un curso puede formar parte de varios ciclos a traves de la entidad asociativa."
+      },
+      {
+        "id": "REL-06",
+        "tipo": "asociacion",
+        "origen": "Curso",
+        "destino": "CursoPrerrequisito",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "prerrequisitosDefinidos",
+        "descripcion": "CursoPrerrequisito identifica los cursos requeridos para cursar un curso."
+      },
+      {
+        "id": "REL-07",
+        "tipo": "asociacion",
+        "origen": "CursoPrerrequisito",
+        "destino": "Curso",
+        "multiplicidad_origen": "0..*",
+        "multiplicidad_destino": "1",
+        "rol_destino": "cursoPrevio",
+        "descripcion": "Cada requisito apunta a un curso previo distinto."
+      },
+      {
+        "id": "REL-08",
+        "tipo": "asociacion",
+        "origen": "CicloAcademico",
+        "destino": "SeccionCiclo",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "secciones",
+        "descripcion": "Un ciclo puede abrirse en varias secciones."
+      },
+      {
+        "id": "REL-09",
+        "tipo": "asociacion",
+        "origen": "PeriodoAcademico",
+        "destino": "SeccionCiclo",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "secciones",
+        "descripcion": "Las secciones pertenecen a un periodo academico."
+      },
+      {
+        "id": "REL-10",
+        "tipo": "asociacion",
+        "origen": "Salon",
+        "destino": "SeccionCiclo",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "seccionesAsignadas",
+        "descripcion": "Un salon puede ser usado por varias secciones y determina su capacidad maxima."
+      },
+      {
+        "id": "REL-11",
+        "tipo": "composicion",
+        "origen": "SeccionCiclo",
+        "destino": "HorarioSeccion",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "1..*",
+        "rol_destino": "horarios",
+        "descripcion": "Una seccion contiene sus horarios de clase."
+      },
+      {
+        "id": "REL-12",
+        "tipo": "asociacion",
+        "origen": "Estudiante",
+        "destino": "Matricula",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "matriculas",
+        "descripcion": "Un estudiante puede tener varias reservas o matriculas."
+      },
+      {
+        "id": "REL-13",
+        "tipo": "asociacion",
+        "origen": "SeccionCiclo",
+        "destino": "Matricula",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "matriculas",
+        "descripcion": "Las matriculas ocupan vacantes de una seccion."
+      },
+      {
+        "id": "REL-14",
+        "tipo": "composicion",
+        "origen": "Matricula",
+        "destino": "MatriculaCurso",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "cursosMatriculados",
+        "descripcion": "Una matricula registra el avance por curso."
+      },
+      {
+        "id": "REL-15",
+        "tipo": "asociacion",
+        "origen": "CicloCurso",
+        "destino": "MatriculaCurso",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "registrosAcademicos",
+        "descripcion": "MatriculaCurso referencia el curso especifico del ciclo."
+      },
+      {
+        "id": "REL-16",
+        "tipo": "composicion",
+        "origen": "Matricula",
+        "destino": "MatriculaEvento",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "eventos",
+        "descripcion": "La historia de la matricula se conserva como eventos."
+      },
+      {
+        "id": "REL-17",
+        "tipo": "composicion",
+        "origen": "Matricula",
+        "destino": "Pago",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "pagos",
+        "descripcion": "Una matricula puede tener intentos de pago."
+      },
+      {
+        "id": "REL-18",
+        "tipo": "asociacion",
+        "origen": "Estudiante",
+        "destino": "NotificacionEstudiante",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "notificaciones",
+        "descripcion": "Las notificaciones se dirigen a un estudiante."
+      },
+      {
+        "id": "REL-19",
+        "tipo": "asociacion",
+        "origen": "Matricula",
+        "destino": "NotificacionEstudiante",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "avisos",
+        "descripcion": "Una notificacion pertenece a una matricula."
+      },
+      {
+        "id": "REL-20",
+        "tipo": "asociacion",
+        "origen": "Estudiante",
+        "destino": "EncuestaInteres",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "encuestas",
+        "descripcion": "El estudiante puede responder encuestas de interes."
+      },
+      {
+        "id": "REL-21",
+        "tipo": "asociacion",
+        "origen": "CicloAcademico",
+        "destino": "EncuestaInteres",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "encuestas",
+        "descripcion": "Cada encuesta se asocia con el ciclo consultado."
+      },
+      {
+        "id": "REL-22",
+        "tipo": "composicion",
+        "origen": "EncuestaInteres",
+        "destino": "EncuestaInteresCurso",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "cursosSeleccionados",
+        "descripcion": "Una encuesta puede marcar varios cursos favoritos."
+      },
+      {
+        "id": "REL-23",
+        "tipo": "asociacion",
+        "origen": "CicloCurso",
+        "destino": "EncuestaInteresCurso",
+        "multiplicidad_origen": "1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "selecciones",
+        "descripcion": "La seleccion de encuesta referencia cursos del ciclo."
+      },
+      {
+        "id": "REL-24",
+        "tipo": "asociacion",
+        "origen": "Matricula",
+        "destino": "ErrorSistema",
+        "multiplicidad_origen": "0..1",
+        "multiplicidad_destino": "0..*",
+        "rol_destino": "errores",
+        "descripcion": "Un error puede estar relacionado con una matricula o registrarse sin ella."
+      },
+      {
+        "id": "REL-25",
+        "tipo": "dependencia",
+        "origen": "SistemaSoyKio",
+        "destino": "CatalogoAcademicoService",
+        "descripcion": "Delegacion de CUS01 y parte de CUS02."
+      },
+      {
+        "id": "REL-26",
+        "tipo": "dependencia",
+        "origen": "SistemaSoyKio",
+        "destino": "PrerrequisitoService",
+        "descripcion": "Delegacion de CUS02-1, CUS02-1-1 y CUS02-1-2."
+      },
+      {
+        "id": "REL-27",
+        "tipo": "dependencia",
+        "origen": "SistemaSoyKio",
+        "destino": "DisponibilidadService",
+        "descripcion": "Delegacion de CUS02-2."
+      },
+      {
+        "id": "REL-28",
+        "tipo": "dependencia",
+        "origen": "SistemaSoyKio",
+        "destino": "MatriculaService",
+        "descripcion": "Delegacion de CUS03 y actualizaciones posteriores a CUS05."
+      },
+      {
+        "id": "REL-29",
+        "tipo": "dependencia",
+        "origen": "SistemaSoyKio",
+        "destino": "PagoService",
+        "descripcion": "Delegacion de CUS05."
+      },
+      {
+        "id": "REL-30",
+        "tipo": "dependencia",
+        "origen": "SistemaSoyKio",
+        "destino": "ReporteMatriculaService",
+        "descripcion": "Delegacion de CUS04."
+      },
+      {
+        "id": "REL-31",
+        "tipo": "dependencia",
+        "origen": "SistemaSoyKio",
+        "destino": "EncuestaInteresService",
+        "descripcion": "Delegacion de CUS02-3."
+      },
+      {
+        "id": "REL-32",
+        "tipo": "dependencia",
+        "origen": "SistemaSoyKio",
+        "destino": "NotificacionService",
+        "descripcion": "Delegacion de CUS03-3."
+      },
+      {
+        "id": "REL-33",
+        "tipo": "dependencia",
+        "origen": "SistemaSoyKio",
+        "destino": "ErrorService",
+        "descripcion": "Registro de errores de matricula y pago."
+      },
+      {
+        "id": "REL-34",
+        "tipo": "dependencia",
+        "origen": "PagoService",
+        "destino": "StripeGateway",
+        "descripcion": "PagoService envia datos de pago a Stripe y recibe su resultado."
+      },
+      {
+        "id": "REL-35",
+        "tipo": "dependencia",
+        "origen": "PagoService",
+        "destino": "MatriculaService",
+        "descripcion": "Cuando Stripe valida el pago, se confirma la matricula y se registran eventos."
+      }
+    ],
+    "vistas_base_datos": [
+      {
+        "nombre": "vw_programas_ciclos_cursos",
+        "representa": "Lectura consolidada de programas, ciclos y cursos activos.",
+        "usada_por": [
+          "CatalogoAcademicoService"
+        ]
+      },
+      {
+        "nombre": "vw_vacantes_por_seccion",
+        "representa": "Calculo de vacantes disponibles por seccion segun capacidad del salon y matriculas activas.",
+        "usada_por": [
+          "DisponibilidadService"
+        ]
+      },
+      {
+        "nombre": "vw_horarios_disponibles",
+        "representa": "Horarios de secciones abiertas con vacantes disponibles.",
+        "usada_por": [
+          "DisponibilidadService",
+          "CatalogoAcademicoService"
+        ]
+      },
+      {
+        "nombre": "vw_historial_academico_estudiante",
+        "representa": "Cursos cursados por estudiante, con estado, nota y fecha.",
+        "usada_por": [
+          "PrerrequisitoService"
+        ]
+      },
+      {
+        "nombre": "vw_cursos_aprobados_estudiante",
+        "representa": "Cursos aprobados con nota final mayor o igual a 13.",
+        "usada_por": [
+          "PrerrequisitoService"
+        ]
+      },
+      {
+        "nombre": "vw_dependencias_cursos",
+        "representa": "Dependencias entre cursos y prerrequisitos.",
+        "usada_por": [
+          "PrerrequisitoService"
+        ]
+      },
+      {
+        "nombre": "vw_historial_reservas",
+        "representa": "Eventos de reservas registradas para consulta administrativa.",
+        "usada_por": [
+          "ReporteMatriculaService"
+        ]
+      },
+      {
+        "nombre": "vw_historial_matriculas",
+        "representa": "Eventos de matriculas confirmadas para consulta administrativa.",
+        "usada_por": [
+          "ReporteMatriculaService"
+        ]
+      },
+      {
+        "nombre": "vw_pagos_matricula",
+        "representa": "Pagos asociados a matriculas con datos del estudiante y programa.",
+        "usada_por": [
+          "PagoService"
+        ]
+      }
+    ],
+    "reglas_negocio": [
+      {
+        "id": "RN-01",
+        "descripcion": "Un curso se considera aprobado cuando MatriculaCurso.notaFinal es mayor o igual a 13 y estadoCurso es APROBADO.",
+        "clases": [
+          "MatriculaCurso",
+          "PrerrequisitoService"
+        ]
+      },
+      {
+        "id": "RN-02",
+        "descripcion": "Las vacantes disponibles se calculan como Salon.capacidadMaxima menos matriculas RESERVADA o MATRICULADA de la seccion.",
+        "clases": [
+          "Salon",
+          "SeccionCiclo",
+          "Matricula",
+          "DisponibilidadService"
+        ]
+      },
+      {
+        "id": "RN-03",
+        "descripcion": "Solo se muestran secciones abiertas, con programa, ciclo, periodo y salon activos.",
+        "clases": [
+          "ProgramaTecnico",
+          "CicloAcademico",
+          "PeriodoAcademico",
+          "Salon",
+          "SeccionCiclo"
+        ]
+      },
+      {
+        "id": "RN-04",
+        "descripcion": "Confirmar matricula desde CUS03 crea una Matricula en estado RESERVADA y un MatriculaEvento RESERVA_REGISTRADA.",
+        "clases": [
+          "Matricula",
+          "MatriculaEvento",
+          "MatriculaService"
+        ]
+      },
+      {
+        "id": "RN-05",
+        "descripcion": "Cuando Stripe valida el pago, Pago queda VALIDADO, Matricula pasa a MATRICULADA y se registran eventos PAGO_VALIDADO y MATRICULA_CONFIRMADA.",
+        "clases": [
+          "Pago",
+          "Matricula",
+          "MatriculaEvento",
+          "PagoService"
+        ]
+      },
+      {
+        "id": "RN-06",
+        "descripcion": "Si el estudiante solicita aviso, Matricula.quiereAviso se activa y se crea una NotificacionEstudiante en estado PENDIENTE.",
+        "clases": [
+          "Matricula",
+          "NotificacionEstudiante",
+          "NotificacionService"
+        ]
+      },
+      {
+        "id": "RN-07",
+        "descripcion": "Un curso no puede ser prerrequisito de si mismo.",
+        "clases": [
+          "Curso",
+          "CursoPrerrequisito"
+        ]
+      },
+      {
+        "id": "RN-08",
+        "descripcion": "Los errores de flujo se registran con ticket unico para informar al estudiante o al area administrativa.",
+        "clases": [
+          "ErrorSistema",
+          "ErrorService"
+        ]
+      }
+    ],
+    "trazabilidad_casos_de_uso": [
+      {
+        "caso_uso": "CUS01",
+        "nombre": "Mostrar programas tecnicos",
+        "clases_principales": [
+          "Estudiante",
+          "SistemaSoyKio",
+          "CatalogoAcademicoService",
+          "ProgramaTecnico",
+          "CicloAcademico"
+        ],
+        "operaciones": [
+          "SistemaSoyKio.mostrarProgramasTecnicos()",
+          "CatalogoAcademicoService.obtenerProgramasActivos()",
+          "CatalogoAcademicoService.organizarProgramasPorCiclos()"
+        ],
+        "lecturas": [
+          "programas_tecnicos",
+          "ciclos_academicos",
+          "ciclo_cursos",
+          "cursos",
+          "vw_programas_ciclos_cursos"
+        ],
+        "escrituras": []
+      },
+      {
+        "caso_uso": "CUS02",
+        "nombre": "Consultar cursos disponibles por ciclo",
+        "clases_principales": [
+          "Estudiante",
+          "SistemaSoyKio",
+          "PrerrequisitoService",
+          "DisponibilidadService",
+          "CicloAcademico",
+          "Curso",
+          "SeccionCiclo",
+          "HorarioSeccion"
+        ],
+        "operaciones": [
+          "SistemaSoyKio.consultarCursosDisponiblesPorCiclo()",
+          "PrerrequisitoService.verificarPrerrequisitos()",
+          "DisponibilidadService.validarDisponibilidadDeVacantes()"
+        ],
+        "lecturas": [
+          "matricula_cursos",
+          "curso_prerrequisitos",
+          "secciones_ciclo",
+          "salones",
+          "horarios_seccion",
+          "vw_cursos_aprobados_estudiante",
+          "vw_dependencias_cursos",
+          "vw_vacantes_por_seccion",
+          "vw_horarios_disponibles"
+        ],
+        "escrituras": []
+      },
+      {
+        "caso_uso": "CUS02-3",
+        "nombre": "Seleccionar cursos",
+        "clases_principales": [
+          "Estudiante",
+          "EncuestaInteresService",
+          "EncuestaInteres",
+          "EncuestaInteresCurso",
+          "CicloCurso"
+        ],
+        "operaciones": [
+          "EncuestaInteresService.obtenerCursosDelSiguienteCiclo()",
+          "EncuestaInteresService.guardarEncuesta()",
+          "EncuestaInteres.agregarCursoInteres()"
+        ],
+        "lecturas": [
+          "ciclo_cursos",
+          "cursos"
+        ],
+        "escrituras": [
+          "encuestas_interes",
+          "encuesta_interes_cursos"
+        ]
+      },
+      {
+        "caso_uso": "CUS03",
+        "nombre": "Confirmar matricula",
+        "clases_principales": [
+          "Estudiante",
+          "SistemaSoyKio",
+          "MatriculaService",
+          "Matricula",
+          "MatriculaEvento",
+          "NotificacionService"
+        ],
+        "operaciones": [
+          "SistemaSoyKio.confirmarMatricula()",
+          "MatriculaService.registrarMatricula()",
+          "MatriculaService.reservarVacante()",
+          "MatriculaService.registrarEvento()",
+          "NotificacionService.registrarSolicitudAviso()"
+        ],
+        "lecturas": [
+          "estudiantes",
+          "secciones_ciclo"
+        ],
+        "escrituras": [
+          "matriculas",
+          "matricula_eventos",
+          "notificaciones_estudiante",
+          "errores_sistema"
+        ]
+      },
+      {
+        "caso_uso": "CUS04",
+        "nombre": "Ver matricula",
+        "clases_principales": [
+          "Administrativo",
+          "SistemaSoyKio",
+          "ReporteMatriculaService",
+          "Matricula",
+          "MatriculaEvento"
+        ],
+        "operaciones": [
+          "Administrativo.verMatriculas()",
+          "SistemaSoyKio.verMatricula()",
+          "ReporteMatriculaService.verMatriculas()",
+          "ReporteMatriculaService.obtenerHistorialReservas()",
+          "ReporteMatriculaService.obtenerHistorialMatriculas()"
+        ],
+        "lecturas": [
+          "vw_historial_reservas",
+          "vw_historial_matriculas"
+        ],
+        "escrituras": []
+      },
+      {
+        "caso_uso": "CUS05",
+        "nombre": "Realizar pago",
+        "clases_principales": [
+          "Estudiante",
+          "SistemaSoyKio",
+          "PagoService",
+          "Pago",
+          "StripeGateway",
+          "Matricula",
+          "MatriculaEvento"
+        ],
+        "operaciones": [
+          "SistemaSoyKio.realizarPago()",
+          "PagoService.generarMontoAPagar()",
+          "PagoService.iniciarPagoStripe()",
+          "PagoService.registrarResultadoPago()",
+          "MatriculaService.confirmarMatriculaPagada()"
+        ],
+        "lecturas": [
+          "matriculas",
+          "estudiantes",
+          "vw_pagos_matricula"
+        ],
+        "escrituras": [
+          "pagos",
+          "matriculas",
+          "matricula_eventos",
+          "errores_sistema"
+        ],
+        "sistema_externo": "Stripe"
+      }
+    ],
+    "layout_sugerido": {
+      "orientacion": "izquierda_a_derecha",
+      "capas": [
+        {
+          "nombre": "Actores",
+          "clases": [
+            "Estudiante",
+            "Administrativo"
+          ]
+        },
+        {
+          "nombre": "Fachada y servicios",
+          "clases": [
+            "SistemaSoyKio",
+            "CatalogoAcademicoService",
+            "PrerrequisitoService",
+            "DisponibilidadService",
+            "MatriculaService",
+            "PagoService",
+            "NotificacionService",
+            "EncuestaInteresService",
+            "ReporteMatriculaService",
+            "ErrorService"
+          ]
+        },
+        {
+          "nombre": "Dominio academico",
+          "clases": [
+            "ProgramaTecnico",
+            "CicloAcademico",
+            "Curso",
+            "CicloCurso",
+            "CursoPrerrequisito",
+            "PeriodoAcademico",
+            "Salon",
+            "SeccionCiclo",
+            "HorarioSeccion"
+          ]
+        },
+        {
+          "nombre": "Matricula y transacciones",
+          "clases": [
+            "Matricula",
+            "MatriculaCurso",
+            "MatriculaEvento",
+            "Pago",
+            "StripeGateway",
+            "NotificacionEstudiante",
+            "EncuestaInteres",
+            "EncuestaInteresCurso",
+            "ErrorSistema"
+          ]
+        }
+      ]
+    }
+  }
+}
