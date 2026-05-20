@@ -3,7 +3,6 @@ import Alert from '../components/Alert';
 
 /**
  * CUS05: Pago rechazado o cancelado.
- * Stripe redirige aqui cuando el usuario cancela o el pago falla.
  */
 
 export default function PagoErrorPage() {
@@ -13,35 +12,33 @@ export default function PagoErrorPage() {
   const reintentoUrl = matriculaId ? `/pago?matriculaId=${matriculaId}` : '/pago';
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-red-700 mb-2">Error en el Pago</h1>
+    <div className="space-y-8 text-center py-10">
+      <div className="w-20 h-20 mx-auto rounded-full bg-[rgba(248,113,113,0.08)] text-[#f87171] flex items-center justify-center border border-[rgba(248,113,113,0.15)] shadow-[0_0_24px_-4px_rgba(248,113,113,0.25)]">
+        <svg className="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="10" />
+          <line x1="15" y1="9" x2="9" y2="15" />
+          <line x1="9" y1="9" x2="15" y2="15" />
+        </svg>
+      </div>
+      <div>
+        <h1 className="text-3xl sm:text-5xl font-extrabold text-[#f87171] tracking-tight">Error en el Pago</h1>
+        <p className="text-[#555560] mt-3 max-w-md mx-auto italic font-light">El pago no pudo completarse. Puedes intentar de nuevo, tu reserva sigue activa.</p>
+      </div>
       <Alert type="error" title="El pago no pudo completarse">
         <p>
           {sessionId
             ? 'La sesion de pago fue cancelada o rechazada por Stripe.'
             : 'No se encontro informacion del intento de pago.'}
         </p>
-        <p className="text-sm mt-1">
-          Puedes intentar de nuevo. Tu reserva sigue activa.
-        </p>
       </Alert>
-      <div className="mt-6 flex flex-col sm:flex-row gap-3">
-        <Link
-          to={reintentoUrl}
-          className="inline-block px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm text-center"
-        >
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <Link to={reintentoUrl} className="btn btn-primary w-full sm:w-auto">
           Intentar de nuevo
         </Link>
-        <Link
-          to="/confirmar-matricula"
-          className="inline-block px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 text-sm text-center"
-        >
+        <Link to="/confirmar-matricula" className="btn btn-secondary w-full sm:w-auto">
           Volver a la reserva
         </Link>
-        <Link
-          to="/"
-          className="inline-block px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 text-sm text-center"
-        >
+        <Link to="/" className="btn btn-ghost w-full sm:w-auto">
           Volver al inicio
         </Link>
       </div>

@@ -33,42 +33,24 @@ export default function ConfirmarMatriculaPage() {
 
   useEffect(() => {
     let cancelado = false;
-
     if (!cicloId) {
-      queueMicrotask(() => {
-        if (!cancelado) {
-          setSecciones(null);
-        }
-      });
-
-      return () => {
-        cancelado = true;
-      };
+      queueMicrotask(() => { if (!cancelado) setSecciones(null); });
+      return () => { cancelado = true; };
     }
-
     queueMicrotask(() => {
       if (cancelado) return;
-
       setLoadingSecciones(true);
       setErrorSecciones(null);
     });
-
     estudianteService
       .obtenerVacantes(cicloId)
       .then((resultado) => {
         if (cancelado) return;
-
         setSecciones(resultado.secciones);
         setSeccionSeleccionada((actual) => {
           const existeActual = actual && resultado.secciones.some((s) => s.seccion_id === actual);
-          if (existeActual) {
-            return actual;
-          }
-
-          const existeSesion = sesion.seccionId
-            ? resultado.secciones.find((s) => s.seccion_id === sesion.seccionId)
-            : null;
-
+          if (existeActual) return actual;
+          const existeSesion = sesion.seccionId ? resultado.secciones.find((s) => s.seccion_id === sesion.seccionId) : null;
           return existeSesion?.seccion_id ?? resultado.secciones[0]?.seccion_id ?? null;
         });
       })
@@ -76,15 +58,8 @@ export default function ConfirmarMatriculaPage() {
         if (cancelado) return;
         setErrorSecciones(err instanceof Error ? err.message : 'Error al cargar secciones');
       })
-      .finally(() => {
-        if (!cancelado) {
-          setLoadingSecciones(false);
-        }
-      });
-
-    return () => {
-      cancelado = true;
-    };
+      .finally(() => { if (!cancelado) setLoadingSecciones(false); });
+    return () => { cancelado = true; };
   }, [cicloId, sesion.seccionId]);
 
   const seccion = useMemo(
@@ -96,15 +71,12 @@ export default function ConfirmarMatriculaPage() {
 
   const handleConfirmar = async () => {
     if (!estudianteId || !seccionSeleccionada || !seccion) return;
-
     seleccionarSeccion(seccionSeleccionada);
-
     const nuevaMatricula = await crearReserva({
       estudiante_id: estudianteId,
       seccion_id: seccionSeleccionada,
       monto_total: montoTotal,
     });
-
     if (nuevaMatricula?.estado === 'RESERVADA' && quiereAviso) {
       await solicitarAviso(nuevaMatricula.matricula_id);
     }
@@ -124,14 +96,12 @@ export default function ConfirmarMatriculaPage() {
 
   if (!estudianteId) {
     return (
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">Confirmar Matricula</h1>
+      <div className="space-y-4">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#f0f0f5] tracking-tight">Confirmar Matricula</h1>
         <Alert type="warning" title="Sin sesion activa">
           <p className="text-sm">
             No has iniciado sesion.{' '}
-            <Link to="/" className="underline text-blue-600">
-              Volver al inicio para iniciar sesion.
-            </Link>
+            <Link to="/" className="underline text-[#c8a96e] font-medium">Volver al inicio para iniciar sesion.</Link>
           </p>
         </Alert>
       </div>
@@ -139,21 +109,21 @@ export default function ConfirmarMatriculaPage() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">
-        Confirmar Matricula
-      </h1>
-      <p className="text-gray-600 text-sm mb-6">
-        Selecciona una seccion disponible y confirma tu reserva.
-      </p>
+    <div className="space-y-8">
+      <div>
+        <div className="flex items-center gap-3 mb-2">
+          <div className="h-px w-8 bg-gradient-to-r from-[#5eead4] to-transparent" />
+          <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#5eead4]">Reserva</span>
+        </div>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-[#f0f0f5] tracking-tight">Confirmar Matricula</h1>
+        <p className="text-[#555560] mt-2 italic font-light text-sm sm:text-base">Selecciona una seccion disponible y confirma tu reserva.</p>
+      </div>
 
       {!cicloId && (
         <Alert type="warning" title="Sin ciclo seleccionado">
           <p className="text-sm">
             Primero elige un ciclo con vacantes.{' '}
-            <Link to="/cursos-disponibles" className="underline text-blue-600">
-              Volver a cursos disponibles.
-            </Link>
+            <Link to="/cursos-disponibles" className="underline text-[#c8a96e] font-medium">Volver a cursos disponibles.</Link>
           </p>
         </Alert>
       )}
@@ -161,81 +131,78 @@ export default function ConfirmarMatriculaPage() {
       {(loading || loadingSecciones || avisoLoading) && <Spinner />}
 
       {errorSecciones && (
-        <Alert type="error" title="Error al cargar secciones">
-          {errorSecciones}
-        </Alert>
+        <Alert type="error" title="Error al cargar secciones">{errorSecciones}</Alert>
       )}
 
       {error && (
         <Alert type="error" title="Error al reservar matricula">
           <p>{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="mt-2 text-sm underline"
-          >
+          <button onClick={() => window.location.reload()} className="mt-2 text-sm underline font-medium text-[#c8a96e]">
             Intentar de nuevo
           </button>
         </Alert>
       )}
 
       {!matricula && !loading && cicloId && (
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
-          <p className="text-sm text-gray-600 mb-4">
-            Estudiante: <strong>#{estudianteId}</strong> | Ciclo:{' '}
-            <strong>#{cicloId}</strong>
-          </p>
+        <div className="card p-6 sm:p-8">
+          <div className="flex items-center gap-2 text-sm text-[#8a8a9a] mb-6 bg-[#0e0e14] border border-[rgba(255,255,255,0.05)] rounded-xl px-3 py-2">
+            <span className="w-2 h-2 rounded-full bg-[#c8a96e] shadow-[0_0_6px_rgba(200,169,110,0.5)]" />
+            Estudiante: <strong className="text-[#f0f0f5]">#{estudianteId}</strong>
+            <span className="text-[#555560]">|</span>
+            Ciclo: <strong className="text-[#f0f0f5]">#{cicloId}</strong>
+          </div>
 
-          <h2 className="font-semibold text-gray-800 mb-3 text-sm">
+          <h2 className="font-bold text-[#f0f0f5] mb-3 flex items-center gap-2 tracking-tight">
+            <svg className="w-5 h-5 text-[#5eead4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+            </svg>
             Selecciona una seccion:
           </h2>
           <SeccionSelector
             secciones={secciones}
             seleccionada={seccionSeleccionada}
-            onSelect={(id) => {
-              setSeccionSeleccionada(id);
-              seleccionarSeccion(id);
-            }}
+            onSelect={(id) => { setSeccionSeleccionada(id); seleccionarSeccion(id); }}
             loading={loadingSecciones}
           />
 
           {seccion && (
-            <div className="mt-4 p-3 bg-gray-50 rounded border border-gray-200">
-              <p className="text-sm text-gray-700">
-                <strong>Resumen:</strong>
+            <div className="mt-5 p-4 bg-[#0e0e14] rounded-xl border border-[rgba(255,255,255,0.06)]">
+              <p className="text-sm text-[#8a8a9a] mb-1">
+                <strong className="text-[#f0f0f5]">Resumen:</strong>
               </p>
-              <p className="text-sm text-gray-600">
-                Seccion: {seccion.seccion_codigo} - {seccion.salon_nombre}
+              <p className="text-sm text-[#8a8a9a]">
+                Seccion: <span className="text-[#f0f0f5]">{seccion.seccion_codigo} - {seccion.salon_nombre}</span>
               </p>
-              <p className="text-sm font-semibold text-gray-900 mt-1">
+              <p className="text-2xl font-extrabold text-gradient-gold mt-2">
                 Monto a pagar: S/ {montoTotal.toFixed(2)}
               </p>
             </div>
           )}
 
           <div className="mt-4">
-            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+            <label className="flex items-center gap-2.5 text-sm text-[#b0b0be] cursor-pointer select-none p-2 rounded-lg hover:bg-[rgba(255,255,255,0.02)] transition-colors duration-300">
               <input
                 type="checkbox"
                 checked={quiereAviso}
                 onChange={(e) => setQuiereAviso(e.target.checked)}
-                className="h-4 w-4 text-blue-600"
+                className="h-4 w-4 accent-[#c8a96e] rounded"
               />
-              Quiero que me avisen sobre mi matricula
+              <span>Quiero que me avisen sobre mi matricula</span>
             </label>
           </div>
 
-          <div className="flex items-center gap-3 mt-4">
+          <div className="flex items-center gap-3 mt-5 pt-2">
             <button
               onClick={handleConfirmar}
               disabled={!seccionSeleccionada || !seccion || loading || loadingSecciones}
-              className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm disabled:opacity-50"
+              className="btn btn-primary"
             >
               {loading ? 'Reservando...' : 'Confirmar Matricula'}
             </button>
-            <Link
-              to="/cursos-disponibles"
-              className="text-sm text-gray-600 hover:underline"
-            >
+            <Link to="/cursos-disponibles" className="text-sm text-[#8a8a9a] hover:text-[#c8a96e] font-medium transition-colors">
               Volver
             </Link>
           </div>
@@ -243,35 +210,33 @@ export default function ConfirmarMatriculaPage() {
       )}
 
       {matricula && (
-        <div className="bg-white border border-gray-200 rounded-lg p-6">
+        <div className="card p-6 sm:p-8 space-y-5">
           <Alert
-            type="success"
+            type={matricula.estado === 'MATRICULADA' ? 'success' : 'info'}
             title={matricula.estado === 'MATRICULADA' ? 'Matricula ya confirmada' : 'Matricula reservada correctamente'}
           >
-            {mensaje && <p>{mensaje}</p>}
+            {mensaje && <p className="mb-1">{mensaje}</p>}
             <p>
               {matricula.estado === 'MATRICULADA' ? 'Tu matricula' : 'Tu reserva'}{' '}
-              <strong>#{matricula.matricula_id}</strong> esta registrada.
+              <strong className="text-[#c8a96e]">#{matricula.matricula_id}</strong> esta registrada.
             </p>
-            <p className="text-sm mt-1">
-              Estado: <strong>{matricula.estado}</strong>
-            </p>
-            <p className="text-sm">
-              Monto: <strong>S/ {matricula.monto_total.toFixed(2)}</strong>
-            </p>
+            <div className="flex flex-wrap gap-3 mt-3 text-sm">
+              <span className="badge badge-gold">Estado: <strong>{matricula.estado}</strong></span>
+              <span className="badge badge-cyan">Monto: <strong>S/ {matricula.monto_total.toFixed(2)}</strong></span>
+            </div>
           </Alert>
 
-          <div className="mt-4 space-y-3">
+          <div className="space-y-4">
             {matricula.estado === 'RESERVADA' && !matricula.quiere_aviso && !avisoExito && (
-              <div className="border border-gray-200 rounded p-4 bg-gray-50">
-                <p className="text-sm text-gray-700 mb-2">
+              <div className="card p-5 bg-[rgba(255,255,255,0.02)] border-[rgba(255,255,255,0.06)]">
+                <p className="text-sm text-[#b0b0be] mb-3 italic">
                   Deseas recibir notificaciones sobre el estado de tu matricula?
                 </p>
-                {avisoError && <Alert type="error">{avisoError}</Alert>}
+                {avisoError && <div className="mb-3"><Alert type="error">{avisoError}</Alert></div>}
                 <button
                   onClick={handleSolicitarAviso}
                   disabled={avisoLoading}
-                  className="px-3 py-1.5 bg-gray-800 text-white rounded hover:bg-gray-900 text-sm disabled:opacity-50"
+                  className="btn btn-secondary bg-[#1c1c28] text-[#f0f0f5] border-[rgba(255,255,255,0.10)] hover:bg-[#22222e]"
                 >
                   {avisoLoading ? 'Registrando...' : 'Si, quiero que me avisen'}
                 </button>
@@ -284,19 +249,17 @@ export default function ConfirmarMatriculaPage() {
               </Alert>
             )}
 
-            <div className="flex gap-3 pt-2">
+            <div className="flex flex-wrap gap-3 pt-2">
               {matricula.estado === 'RESERVADA' && (
-                <button
-                  onClick={handleIrAPagar}
-                  className="inline-block px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 text-sm"
-                >
+                <button onClick={handleIrAPagar} className="btn btn-cyan">
+                  <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2" />
+                    <line x1="1" y1="10" x2="23" y2="10" />
+                  </svg>
                   Ir a pagar ahora
                 </button>
               )}
-              <Link
-                to="/"
-                className="inline-block px-4 py-2 border border-gray-300 rounded hover:bg-gray-100 text-sm"
-              >
+              <Link to="/" className="btn btn-secondary">
                 Volver al inicio
               </Link>
             </div>
